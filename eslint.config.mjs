@@ -87,6 +87,7 @@ export default tseslint.config(
           'expectBrandPageStage', 'createApprovedBrand', 'expectBrandOfferedForDraw', 'sortBrandsAndVerify', 'expectSortReverses', 'expectAllRowsHave',
           'verifyViewLoaded', 'verifyStep1Loaded', 'editBrand', 'deleteBrand', 'review', 'approve',
           'expectDrawInTab', 'expectDrawNotInTab', 'reviewDrawAndVerify', 'approveDrawAndVerify', 'waitForDrawInTab', 'waitForTicketsLoaded', 'waitForDrawStatus', 'verifyDrawInStageTab', 'verifyDrawStatusChange', 'sendBackForReviewAndVerify', 'waitForUploadSettled', 'expectChecksumRefused', 'expectUploadAccepted', 'deleteDrawAndVerify', 'createHolderDraw', 'reviewAndApprove', 'createDrawInStage', 'waitForUploadLogRow', 'createDrawWithMegaPrize',
+          'expectAddressBlocked', 'expectSentToCustomerList', 'expectSearchIgnored', 'expectSaveRefused', 'expectRemarkListedOnce', 'expectSavedNow', 'expectOpensForAdmin',
           'verifyPageLoaded', 'verifyLotteryTypeData', 'verifyFieldsVisible', 'verifyLoginSuccess',
           'verifyLoginError', 'verifyStillOnLoginPage', 'verifyErrorToast', 'verifyNetworkErrorToast',
         ],

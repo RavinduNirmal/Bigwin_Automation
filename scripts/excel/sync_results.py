@@ -37,10 +37,11 @@ MASTER = os.path.join(SHEETS, '01 Full Test Suite', 'BigWin Full Test Suite.xlsx
 LEDGER = os.path.join(SHEETS, '.automation', 'ledger.json')
 ID_RE = re.compile(r'^TC-[A-Z0-9]+(?:-[A-Z0-9]+)?-\d+$')
 BUG_RE = re.compile(r'^BUG_(\d+)$')
+ANY_BUG_RE = re.compile(r'^(BUG_\d+|BQA-\d+)$')   # BQA-nnn = raised in Jira first (Call Center Access)
 OLD_EXECUTORS = ['Ravindu (exploratory, Playwright planner)', 'QA exploration on dev (Playwright test planner)', 'Ravindu (Playwright automation)',
                  'Ravindu (automation)', 'Playwright Automation']
 # Bug Sheet "Module" label per test id prefix (the dashboards count bugs by this label); longest prefix first
-MODULE_OF = [('TC-LD-CHK-', 'Lottery Draw - Global Checksum'), ('TC-HF-MP-', 'Hotfix - Mega Prize'), ('TC-LOGIN-', 'Login'),
+MODULE_OF = [('TC-LD-CHK-', 'Lottery Draw - Global Checksum'), ('TC-HF-MP-', 'Hotfix - Mega Prize'), ('TC-CC-', 'Call Center Access'), ('TC-LOGIN-', 'Login'),
              ('TC-LT-', 'Lottery Type'), ('TC-LB-', 'Lottery Brand'), ('TC-LD-', 'Lottery Draw'), ('TC-DBF-', 'Lottery Draw')]
 SEVERITY = {'blocker': ('Critical', 'High'), 'critical': ('Critical', 'High'), 'normal': ('Major', 'Medium'), 'minor': ('Minor', 'Low'), 'trivial': ('Minor', 'Low')}
 
@@ -107,7 +108,7 @@ def bug_rows(wb):
     out = {}
     for r in range(BUG_FIRST_ROW - 1, ws.max_row + 1):
         v = ws.cell(r, B_ID).value
-        if isinstance(v, str) and BUG_RE.match(v.strip()):
+        if isinstance(v, str) and ANY_BUG_RE.match(v.strip()):
             out[v.strip()] = r
     return out
 
@@ -137,7 +138,7 @@ def current_bug_state(led):
             ws, r, cols = rows[0]
             b = ws.cell(r, cols['bug']).value if cols.get('bug') else None
             if b:
-                state[tc] = str(b).strip()
+                state[tc] = str(b).split(',')[0].strip()
         bs = wb['Bug Sheet'] if 'Bug Sheet' in wb.sheetnames else None
         for bid, r in bug_rows(wb).items():
             status_of[bid] = str(bs.cell(r, B_QA).value or 'Open')

@@ -113,18 +113,21 @@ export class LoginPage extends BasePage {
     await this.submitLogin();
   }
 
-  /** Both steps: email + password, then the OTP. Ends on the dashboard. */
-  async loginWithOtp(email: string, password: string, otp: string): Promise<void> {
+  /**
+   * Both steps: email + password, then the OTP. Ends on the first page of the role: `landingLink` is the sidebar
+   * link that proves it ("Home" for an admin, "List" for a call center agent, who has no Home).
+   */
+  async loginWithOtp(email: string, password: string, otp: string, landingLink: 'Home' | 'List' = 'Home'): Promise<void> {
     await this.login(email, password);
     await this.otpModal.waitForModal(LOGIN_RESPONSE_TIMEOUT);
     await this.otpModal.submitOtp(otp);
-    await this.verifyLoginSuccess();
+    await this.verifyLoginSuccess(landingLink);
   }
 
-  async verifyLoginSuccess(): Promise<void> {
+  async verifyLoginSuccess(landingLink: 'Home' | 'List' = 'Home'): Promise<void> {
     await expect(this.page, 'Should leave the login page after a valid OTP').not.toHaveURL(/\/auth\//, { timeout: 60000 });
     await expect(
-      this.page.getByRole('navigation').getByRole('link', { name: 'Home', exact: true }),
+      this.page.getByRole('navigation').getByRole('link', { name: landingLink, exact: true }),
       'Dashboard sidebar should be visible after login'
     ).toBeVisible({ timeout: 60000 });
     this.logger.info('✅ Login successful');

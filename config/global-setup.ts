@@ -41,6 +41,15 @@ async function globalSetup(_config: FullConfig) {
   process.env.ADMIN_PASSWORD = envConfig.admin.password;
   process.env.ADMIN_OTP = envConfig.admin.otp || '';
 
+  // Call center agent (role CALL-CENTER), only needed by tests/e2e/call-center. The password is NEVER in the repo:
+  // it comes from the environment (CALL_CENTER_PASSWORD) or from the git-ignored config/env/<env>.local.json
+  //   { "callCenter": { "username": "...", "password": "...", "otp": "..." } }
+  const localFile = path.join(__dirname, `env/${env}.local.json`);
+  const agent = fs.existsSync(localFile) ? JSON.parse(fs.readFileSync(localFile, 'utf-8')).callCenter ?? {} : {};
+  process.env.CALL_CENTER_USERNAME ||= agent.username || '';
+  process.env.CALL_CENTER_PASSWORD ||= agent.password || '';
+  process.env.CALL_CENTER_OTP ||= agent.otp || envConfig.admin.otp || '';
+
   console.log(`✅ Global Setup Complete (Environment: ${env})`);
   console.log(`📍 Base URL: ${process.env.BASE_URL}`);
 }

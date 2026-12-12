@@ -9260,6 +9260,2253 @@
   "expectedResult": "- Refused with \"...already uploaded to another draw (AT9032985511)...\"\n- The first draw is still Pending Approval and unchanged",
   "postconditions": "All draws created by this test are deleted - their ticket files are free again for the next test"
  },
+ "TC-CC-NAV-001": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Login & navigation",
+  "tms": "TC-CC-NAV-001",
+  "story": "The agent logs in and lands on the Customers list",
+  "severity": "blocker",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Smoke",
+   "Scope-TC01"
+  ],
+  "description": "The agent logs in and lands on the Customers list\nWhy: a call center agent must never see the Home dashboard.",
+  "preconditions": "- The call center agent account exists (role CALL-CENTER, group \"Call Center\")\n- Nobody is logged in (the \"Login\" page is open)",
+  "testData": "- User: callcenter@gmail.com (ask the QA lead for the password)\n- OTP: the 6-digit code for the dev environment",
+  "steps": [
+   "Type the email address and the password and click \"Login\"",
+   "In \"Verify OTP\" type the 6-digit code and click \"Submit\"",
+   "Accept the message \"Successfully validated OTP\"",
+   "Look at the page that opens and at the user panel at the top left"
+  ],
+  "expectedResult": "- The page \"Customers\" > \"List\" opens\n- The Home dashboard is not shown\n- The user panel at the top left shows \"CALL-CENTER\" and the agent name \"Call Center\"",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-NAV-002": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Login & navigation",
+  "tms": "TC-CC-NAV-002",
+  "story": "The side menu shows only Customers > List",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Smoke",
+   "Scope-TC02"
+  ],
+  "description": "The side menu shows only Customers > List\nWhy: every other menu belongs to other roles.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)",
+  "testData": "- Menus that must be missing: Home, Lottery, Lottery Draws, Claims, Redeems, Reservations, Upload BigWin Points, Merchant Users, Bank Card Removal, Reports, Administration, Settings",
+  "steps": [
+   "Look at the side menu on the left",
+   "Click \"Customers\" to open it",
+   "Compare the entries with the Test Data"
+  ],
+  "expectedResult": "- Only \"Customers\" with the single entry \"List\" is shown\n- None of the menus in the Test Data is shown",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-NAV-003": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Login & navigation",
+  "tms": "TC-CC-NAV-003",
+  "story": "Typing the address of another admin page sends the agent back to the Customers list",
+  "severity": "blocker",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Security",
+   "Functional",
+   "Scope-TC03"
+  ],
+  "description": "Typing the address of another admin page sends the agent back to the Customers list\nWhy: hiding the menu is not enough - the page itself must be blocked.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- Browser DevTools > \"Network\" tab is open",
+  "testData": "- Type each one after \"/dashboard\" in the address bar, e.g. /dashboard/draw\n- Draws: /draw, /draw/create-draw, /draw/winning-config\n- Lottery: /lottery, /lottery/lottery-type, /lottery/add-lottery-brand, /lottery/pricing-scheme, /symbol-management\n- Administration: /administration, /administration/groups, /administration/role-list, /administration/add-role, /administration/refferal-config\n- Commission: /administration/commission-settlement, /commission-configuration\n- Other: /application-config, /audit, /sms-logs, /promotions/banners, /sales, /sales-channel, /orders",
+  "steps": [
+   "Type the first address of the Test Data into the address bar and press Enter",
+   "Watch the screen while it loads and note the page that opens",
+   "Look in the \"Network\" tab for requests that load data of that page",
+   "Repeat for every address"
+  ],
+  "expectedResult": "- Every address ends on \"Customers\" > \"List\"\n- The other page is not visible, not even for a moment\n- No data of the other page is requested",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-NAV-004": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Login & navigation",
+  "tms": "TC-CC-NAV-004",
+  "story": "The other Customers pages are blocked for the agent",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Security",
+   "Functional",
+   "Scope-TC03"
+  ],
+  "description": "The other Customers pages are blocked for the agent\nWhy: claims, redeems, reservations and the other Customers pages are outside the agent role.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- Browser DevTools > \"Network\" tab is open",
+  "testData": "- Addresses: /dashboard/customers/claims, /dashboard/customers/redeems, /dashboard/customers/reservations, /dashboard/customers/bulk-update, /dashboard/customers/remove_bank_cards, /dashboard/customers/view",
+  "steps": [
+   "Type each address into the address bar and press Enter",
+   "Note the page that opens and the requests in the \"Network\" tab"
+  ],
+  "expectedResult": "- Every address ends on \"Customers\" > \"List\"\n- No claims, redeems, reservations or bank card data is requested",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-NAV-005": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Login & navigation",
+  "tms": "TC-CC-NAV-005",
+  "story": "The address /dashboard/lottery/winnings is blocked for the agent",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Security",
+   "Functional",
+   "Scope-TC03",
+   "Known-Defect"
+  ],
+  "description": "The address /dashboard/lottery/winnings is blocked for the agent\nWhy: this is the \"Winning Patterns\" page with \"Add Winning Pattern\" and \"Export\" buttons.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- Browser DevTools > \"Network\" tab is open",
+  "testData": "- Address: /dashboard/lottery/winnings",
+  "steps": [
+   "Type the address into the address bar and press Enter",
+   "Wait 10 seconds and read the page"
+  ],
+  "expectedResult": "- The page \"Customers\" > \"List\" opens\n- The \"Winning Patterns\" page is not shown and its data is not requested",
+  "actualResult": "The page \"Winning Patterns\" stays open with the buttons \"Add Winning Pattern\" and \"Export\", and the page asks for its data. The table shows \"Something went wrong\", so no data was visible. The agent is not sent back to the Customers list.",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-NAV-006": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Login & navigation",
+  "tms": "TC-CC-NAV-006",
+  "story": "The address /dashboard/sales-dashboard is blocked for the agent",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Security",
+   "Functional",
+   "Scope-TC03",
+   "Known-Defect"
+  ],
+  "description": "The address /dashboard/sales-dashboard is blocked for the agent\nWhy: sales figures are not for call center agents.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- Browser DevTools > \"Network\" tab is open",
+  "testData": "- Address: /dashboard/sales-dashboard",
+  "steps": [
+   "Type the address into the address bar and press Enter",
+   "Wait 10 seconds and read the page"
+  ],
+  "expectedResult": "- The page \"Customers\" > \"List\" opens\n- The sales dashboard is not shown and its data is not requested",
+  "actualResult": "The agent stays on the sales dashboard address and sees \"Error: Request failed with status code 403\". The data is refused, but the page asks for it and does not go back to the Customers list.",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-NAV-007": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Login & navigation",
+  "tms": "TC-CC-NAV-007",
+  "story": "The address /dashboard sends the agent to the Customers list",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Security",
+   "Functional",
+   "Scope-TC03",
+   "Known-Defect"
+  ],
+  "description": "The address /dashboard sends the agent to the Customers list\nWhy: the scope names /dashboard as one of the addresses that must be redirected.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)",
+  "testData": "- Addresses: / and /dashboard",
+  "steps": [
+   "Type the site address followed by \"/\" and press Enter, note the page",
+   "Type /dashboard after the site address and press Enter, note the page"
+  ],
+  "expectedResult": "- Both addresses end on \"Customers\" > \"List\"",
+  "actualResult": "\"/\" goes to the Customers list. \"/dashboard\" shows \"Nothing here! The page requested does not exist.\" and stays there.",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-NAV-008": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Login & navigation",
+  "tms": "TC-CC-NAV-008",
+  "story": "Refresh, Back and Forward work on the allowed pages",
+  "severity": "normal",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Scope-TC04"
+  ],
+  "description": "Refresh, Back and Forward work on the allowed pages\nWhy: agents move between the list and a customer all day.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)",
+  "testData": "- Customer mobile number: 0716468713",
+  "steps": [
+   "Open \"Customers\" > \"List\" and refresh the page (F5)",
+   "On \"Customers\" > \"List\" search 0716468713, click the \"...\" button of the row and click \"View\"",
+   "Refresh the page (F5)",
+   "Click the browser Back button, then the Forward button"
+  ],
+  "expectedResult": "- After each refresh the same page loads again\n- Back opens the Customers list, Forward opens the \"Customer Details\" page\n- The agent stays logged in",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-NAV-009": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Login & navigation",
+  "tms": "TC-CC-NAV-009",
+  "story": "Refreshing on a blocked address still ends on the Customers list",
+  "severity": "normal",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Security",
+   "Scope-TC04"
+  ],
+  "description": "Refreshing on a blocked address still ends on the Customers list\nWhy: the block must not depend on how the page was opened.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)",
+  "testData": "- Address: /dashboard/draw",
+  "steps": [
+   "Type the address into the address bar and press Enter",
+   "As soon as the page starts to load, refresh it (F5)",
+   "Click the browser Back button"
+  ],
+  "expectedResult": "- The page \"Customers\" > \"List\" opens every time\n- The draws page is never shown",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-NAV-010": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Login & navigation",
+  "tms": "TC-CC-NAV-010",
+  "story": "After logging out and in again the agent is still restricted",
+  "severity": "minor",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Scope-TC05"
+  ],
+  "description": "After logging out and in again the agent is still restricted\nWhy: the restriction belongs to the role, not to one session.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)",
+  "testData": "- Address to check: /dashboard/draw",
+  "steps": [
+   "Open the user panel at the top left and log out",
+   "Click the browser Back button",
+   "Log in again as the agent with the OTP",
+   "Check the side menu and type the address of the Test Data into the address bar"
+  ],
+  "expectedResult": "- After logging out the \"Login\" page opens and Back does not show customer data\n- After the new login only \"Customers\" > \"List\" is in the menu\n- The address goes back to the Customers list",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-NAV-011": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Login & navigation",
+  "tms": "TC-CC-NAV-011",
+  "story": "An expired session asks the agent to log in again",
+  "severity": "minor",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Security",
+   "Scope-TC05"
+  ],
+  "description": "An expired session asks the agent to log in again\nWhy: an unattended computer must not keep access to customer data.\nNot automated yet: needs a session that has really expired (about 8 hours).",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The session has expired (wait about 8 hours, or ask a developer to shorten it)",
+  "testData": "- Customer mobile number: 0716468713",
+  "steps": [
+   "After the session has expired, search for the customer",
+   "Log in again and check the side menu"
+  ],
+  "expectedResult": "- The \"Login\" page opens and no customer data is shown\n- After the new login the agent still sees only \"Customers\" > \"List\"",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-NAV-012": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Login & navigation",
+  "tms": "TC-CC-NAV-012",
+  "story": "An agent account without the \"Call Center\" group gets no access",
+  "severity": "normal",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Security",
+   "Negative"
+  ],
+  "description": "An agent account without the \"Call Center\" group gets no access\nWhy: the group gives the permissions - without it nothing may be open by accident.\nNot automated yet: needs an agent account without the group \"Call Center\", made by a super-admin.",
+  "preconditions": "- A super-admin has created a second test account with role CALL-CENTER but WITHOUT the group \"Call Center\"",
+  "testData": "- The second test account\n- Customer mobile number: 0716468713",
+  "steps": [
+   "Log in with the second test account",
+   "Look at the menu and try to search for the customer",
+   "Clean-up: ask the super-admin to remove the test account"
+  ],
+  "expectedResult": "- No customer data is shown\n- No other admin page can be opened",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-SRCH-001": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Customer search",
+  "tms": "TC-CC-SRCH-001",
+  "story": "The Customers list is empty until the agent searches",
+  "severity": "blocker",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Smoke",
+   "Security",
+   "Scope-TC06"
+  ],
+  "description": "The Customers list is empty until the agent searches\nWhy: agents must not be able to browse all customers.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- Browser DevTools > \"Network\" tab is open",
+  "testData": "- No search text",
+  "steps": [
+   "Open \"Customers\" > \"List\" and do not search",
+   "Read the table and the hint in the search box",
+   "Look in the \"Network\" tab for customer requests"
+  ],
+  "expectedResult": "- The table shows \"Resources are not available\" and no customers\n- The search box says \"Search by mobile number, name or NIC (min 4 characters)\"\n- No customer data is returned",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-SRCH-002": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Customer search",
+  "tms": "TC-CC-SRCH-002",
+  "story": "Searching the full mobile number finds the customer",
+  "severity": "blocker",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Smoke",
+   "Scope-TC07"
+  ],
+  "description": "Searching the full mobile number finds the customer\nWhy: the mobile number is what a caller gives first.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customers\" > \"List\" page is open",
+  "testData": "- Customer mobile number: 0716468713",
+  "steps": [
+   "Type 0716468713 in the search box and press Enter",
+   "Read the result"
+  ],
+  "expectedResult": "- One row is shown: Ravindu Nirmal, 0716468713, User Type CLIENT_USER, Status ACTIVE",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-SRCH-003": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Customer search",
+  "tms": "TC-CC-SRCH-003",
+  "story": "Searching a part of the mobile number finds the customer",
+  "severity": "normal",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Scope-TC08"
+  ],
+  "description": "Searching a part of the mobile number finds the customer\nWhy: callers do not always give the whole number.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customers\" > \"List\" page is open",
+  "testData": "- Part of the number: 071646871 (9 of the 10 digits)",
+  "steps": [
+   "Type 071646871 in the search box and press Enter",
+   "Read the result"
+  ],
+  "expectedResult": "- The customer 0716468713 is in the result\n- Every row shown contains the typed digits",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-SRCH-004": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Customer search",
+  "tms": "TC-CC-SRCH-004",
+  "story": "Exactly 4 characters are enough to search, 3 are not",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Scope-TC08",
+   "Scope-TC11"
+  ],
+  "description": "Exactly 4 characters are enough to search, 3 are not\nWhy: 4 characters is the agreed minimum, so both sides of the limit are checked.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customers\" > \"List\" page is open",
+  "testData": "- 3 characters: 071\n- 4 characters: 0716",
+  "steps": [
+   "Type 071 in the search box and press Enter, read the table",
+   "Clear the box, type 0716 and press Enter, read the table"
+  ],
+  "expectedResult": "- With 071 no customers are shown\n- With 0716 matching customers are shown, 10 at most",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-SRCH-005": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Customer search",
+  "tms": "TC-CC-SRCH-005",
+  "story": "Searching the first name finds the customer",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Scope-TC09"
+  ],
+  "description": "Searching the first name finds the customer\nWhy: agents also search by name.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customers\" > \"List\" page is open",
+  "testData": "- First name: Ravindu",
+  "steps": [
+   "Type Ravindu in the search box and press Enter",
+   "Read the result"
+  ],
+  "expectedResult": "- Every row shown matches \"Ravindu\"\n- The customer 0716468713 is shown if they are among the first 10 matches",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-SRCH-006": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Customer search",
+  "tms": "TC-CC-SRCH-006",
+  "story": "Searching the last name finds the customer",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Scope-TC09"
+  ],
+  "description": "Searching the last name finds the customer\nWhy: agents also search by name.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customers\" > \"List\" page is open",
+  "testData": "- Last name: Nirmal",
+  "steps": [
+   "Type Nirmal in the search box and press Enter",
+   "Read the result"
+  ],
+  "expectedResult": "- Every row shown matches \"Nirmal\"\n- The customer 0716468713 is shown if they are among the first 10 matches",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-SRCH-007": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Customer search",
+  "tms": "TC-CC-SRCH-007",
+  "story": "Searching the full name finds the customer",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Regression",
+   "Scope-TC09",
+   "BQA-451"
+  ],
+  "description": "Searching the full name finds the customer\nWhy: this search used to find nothing.\nHistory: BQA-451 (Jira)",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customers\" > \"List\" page is open",
+  "testData": "- Full name: Ravindu Nirmal",
+  "steps": [
+   "Type Ravindu Nirmal in the search box and press Enter",
+   "Read the result"
+  ],
+  "expectedResult": "- The customer Ravindu Nirmal (0716468713) is shown",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-SRCH-008": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Customer search",
+  "tms": "TC-CC-SRCH-008",
+  "story": "The full name is found with extra spaces and with the last name first",
+  "severity": "normal",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Regression",
+   "Scope-TC09",
+   "BQA-451"
+  ],
+  "description": "The full name is found with extra spaces and with the last name first\nWhy: the fix of BQA-451 promises both.\nHistory: BQA-451 (Jira)",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customers\" > \"List\" page is open",
+  "testData": "- Last name first: Nirmal Ravindu\n- Extra spaces: \"  Ravindu   Nirmal \"",
+  "steps": [
+   "Search for each text of the Test Data",
+   "Read the result each time"
+  ],
+  "expectedResult": "- The customer 0716468713 is shown both times",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-SRCH-009": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Customer search",
+  "tms": "TC-CC-SRCH-009",
+  "story": "Searching a new-format NIC (12 digits) finds the customer",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Scope-TC10"
+  ],
+  "description": "Searching a new-format NIC (12 digits) finds the customer\nWhy: the NIC identifies a caller for certain.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customers\" > \"List\" page is open",
+  "testData": "- NIC: 199923001090",
+  "steps": [
+   "Type 199923001090 in the search box and press Enter",
+   "Read the result"
+  ],
+  "expectedResult": "- The customer Ravindu Nirmal (0716468713) is shown",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-SRCH-010": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Customer search",
+  "tms": "TC-CC-SRCH-010",
+  "story": "Searching an old-format NIC (9 digits + V) finds the customer",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Scope-TC10"
+  ],
+  "description": "Searching an old-format NIC (9 digits + V) finds the customer\nWhy: many customers still use the old NIC.\nNot automated yet: needs a customer with an old-format NIC.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customers\" > \"List\" page is open\n- A customer with an old-format NIC exists (customer 0716468713 has a new-format NIC, so a second test customer is needed)",
+  "testData": "- Old-format NIC of the second test customer, e.g. 123456789V\n- The same NIC with a small \"v\"",
+  "steps": [
+   "Type the old-format NIC in the search box and press Enter",
+   "Repeat with a small \"v\""
+  ],
+  "expectedResult": "- The matching customer is shown both times",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-SRCH-011": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Customer search",
+  "tms": "TC-CC-SRCH-011",
+  "story": "Searching with fewer than 4 characters shows no customers",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Negative",
+   "Scope-TC11"
+  ],
+  "description": "Searching with fewer than 4 characters shows no customers\nWhy: short texts would match far too many people.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customers\" > \"List\" page is open\n- Browser DevTools > \"Network\" tab is open",
+  "testData": "- Texts: 07, ab, 071",
+  "steps": [
+   "Type each text in the search box and press Enter",
+   "Read the table and the \"Network\" tab"
+  ],
+  "expectedResult": "- No customers are shown, or a message asks for at least 4 characters\n- No customer data is returned",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-SRCH-012": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Customer search",
+  "tms": "TC-CC-SRCH-012",
+  "story": "Spaces and special signs do not count as a valid search",
+  "severity": "normal",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Negative",
+   "Security",
+   "Scope-TC11",
+   "Known-Defect"
+  ],
+  "description": "Spaces and special signs do not count as a valid search\nWhy: four spaces or \"%%%%\" must not open the whole list.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customers\" > \"List\" page is open\n- Browser DevTools > \"Network\" tab is open",
+  "testData": "- Four spaces\n- %%%%\n- ____\n- 07 (with two spaces after it)",
+  "steps": [
+   "Type each text of the Test Data in the search box and press Enter",
+   "Read the table each time"
+  ],
+  "expectedResult": "- No customers are shown for any of the texts",
+  "actualResult": "%%%% and ____ each show 10 customers, as if every customer matched. Four spaces, and 07 with two spaces, show no customers (correct).",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-SRCH-013": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Customer search",
+  "tms": "TC-CC-SRCH-013",
+  "story": "A search without a match shows an empty table",
+  "severity": "normal",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Negative"
+  ],
+  "description": "A search without a match shows an empty table\nWhy: the agent must see clearly that nobody was found.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customers\" > \"List\" page is open",
+  "testData": "- Text: zzzzqqqq9",
+  "steps": [
+   "Type zzzzqqqq9 in the search box and press Enter"
+  ],
+  "expectedResult": "- No customers are shown and the table says that nothing was found\n- No error message appears",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-SRCH-014": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Customer search",
+  "tms": "TC-CC-SRCH-014",
+  "story": "Clearing the search empties the list again",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Smoke",
+   "Scope-TC12"
+  ],
+  "description": "Clearing the search empties the list again\nWhy: the full customer list must not appear after a search.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customers\" > \"List\" page is open",
+  "testData": "- Customer mobile number: 0716468713",
+  "steps": [
+   "Search 0716468713 and wait for the result",
+   "Click the \"clear\" (x) button in the search box",
+   "Search 0716468713 again, then delete the text with the keyboard and press Enter"
+  ],
+  "expectedResult": "- The result disappears both times\n- The full customer list is not shown",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-SRCH-015": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Customer search",
+  "tms": "TC-CC-SRCH-015",
+  "story": "A search with many matches shows only the first 10 and no page buttons",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Security",
+   "Scope-TC13"
+  ],
+  "description": "A search with many matches shows only the first 10 and no page buttons\nWhy: agents must narrow the search instead of paging through customers.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customers\" > \"List\" page is open",
+  "testData": "- Text: 0716 (matches more than 10 customers)",
+  "steps": [
+   "Type 0716 in the search box and press Enter",
+   "Count the rows",
+   "Look below the table for page buttons or \"rows per page\""
+  ],
+  "expectedResult": "- At most 10 customers are shown\n- There are no page buttons and no \"rows per page\" choice",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-SRCH-016": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Customer search",
+  "tms": "TC-CC-SRCH-016",
+  "story": "Status tabs and sorting do not show customers without a search",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Security",
+   "Scope-TC14"
+  ],
+  "description": "Status tabs and sorting do not show customers without a search\nWhy: a filter must not open the full list.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customers\" > \"List\" page is open\n- The search box is empty",
+  "testData": "- Tabs: All, Active, Deleted",
+  "steps": [
+   "Click each tab",
+   "Try to sort by \"Name\", \"Phone\", \"Email\" and \"Created\"",
+   "Try every filter that is offered"
+  ],
+  "expectedResult": "- No customers are shown after any of the clicks",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-SRCH-017": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Customer search",
+  "tms": "TC-CC-SRCH-017",
+  "story": "Status tabs filter the search result",
+  "severity": "normal",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Scope-TC14"
+  ],
+  "description": "Status tabs filter the search result\nWhy: the tabs must also work together with a search.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customers\" > \"List\" page is open",
+  "testData": "- Customer mobile number: 0716468713 (status ACTIVE)",
+  "steps": [
+   "Search 0716468713 on the tab \"All\"",
+   "Click the tab \"Active\"",
+   "Click the tab \"Deleted\""
+  ],
+  "expectedResult": "- \"All\" and \"Active\" show the customer\n- \"Deleted\" does not show the customer",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-SRCH-018": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Customer search",
+  "tms": "TC-CC-SRCH-018",
+  "story": "The menu of a search result offers only \"View\"",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Smoke",
+   "Security",
+   "Scope-TC15"
+  ],
+  "description": "The menu of a search result offers only \"View\"\nWhy: agents must not delete or top up customers.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customers\" > \"List\" page is open",
+  "testData": "- Customer mobile number: 0716468713",
+  "steps": [
+   "Search 0716468713",
+   "Click the \"...\" button at the end of the row",
+   "Tick the box of the row, if there is one, and look for new buttons"
+  ],
+  "expectedResult": "- The menu shows only \"View\"\n- There is no \"Delete\" and no \"Top Up\", also not after ticking the row",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-VIEW-001": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Customer view (read only)",
+  "tms": "TC-CC-VIEW-001",
+  "story": "The agent opens a customer and the profile is correct",
+  "severity": "blocker",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Smoke",
+   "Scope-TC16"
+  ],
+  "description": "The agent opens a customer and the profile is correct\nWhy: the agent confirms the caller with this data.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customers\" > \"List\" page is open",
+  "testData": "- Customer: Ravindu Nirmal, mobile 0716468713, NIC 199923001090",
+  "steps": [
+   "On \"Customers\" > \"List\" search 0716468713, click the \"...\" button of the row and click \"View\"",
+   "Read \"Profile Details\""
+  ],
+  "expectedResult": "- First Name Ravindu, Last Name Nirmal, Phone 0716468713, NIC Number 199923001090\n- Email address, Created at and the status \"Active\" are the same as a super-admin sees",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-VIEW-002": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Customer view (read only)",
+  "tms": "TC-CC-VIEW-002",
+  "story": "The secondary phone number is shown correctly",
+  "severity": "normal",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Scope-TC16",
+   "Needs-Confirmation"
+  ],
+  "description": "The secondary phone number is shown correctly\nWhy: the agent may need to call the customer back.\nNot automated yet: on dev most phone numbers are masked as PREFIX_..._SUFFIX, for the super-admin too - check on an environment without masking.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customer Details\" page of customer 0716468713 is open (search 0716468713 > \"...\" > \"View\")",
+  "testData": "- Customer mobile number: 0716468713",
+  "steps": [
+   "Read \"Phone (Secondary)\" in \"Profile Details\"",
+   "Compare it with what a super-admin sees"
+  ],
+  "expectedResult": "- A real phone number is shown, or \"-\" if the customer has none",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-VIEW-003": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Customer view (read only)",
+  "tms": "TC-CC-VIEW-003",
+  "story": "All sections of the customer page load with correct data",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Smoke",
+   "Scope-TC17"
+  ],
+  "description": "All sections of the customer page load with correct data\nWhy: the agreed scope is a full read-only view.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customer Details\" page of customer 0716468713 is open (search 0716468713 > \"...\" > \"View\")\n- A call center agent account and a super-admin account are both available",
+  "testData": "- Customer mobile number: 0716468713\n- Sections: Profile Details, Wallet Balance, Add Call Trace Remark, Transactions, Bank Cards, Subscriptions, Customer Referrals, Referral Points Earned By Customer, Tickets",
+  "steps": [
+   "Scroll through the page and wait until every section has loaded",
+   "Write down the balances, the first rows and the number of pages of each table",
+   "Open the same customer as a super-admin and compare"
+  ],
+  "expectedResult": "- Every section shows its data or a clear \"no data\" message\n- No error message and no \"403\" is shown\n- The data is the same as for the super-admin",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-VIEW-004": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Customer view (read only)",
+  "tms": "TC-CC-VIEW-004",
+  "story": "The NIC photos and the passbook photo load",
+  "severity": "normal",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Scope-TC17",
+   "Needs-Confirmation"
+  ],
+  "description": "The NIC photos and the passbook photo load\nWhy: a section must not look broken.\nNot automated yet: the test customer has no photos, so there is nothing to compare.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customer Details\" page of customer 0716468713 is open (search 0716468713 > \"...\" > \"View\")\n- A call center agent account and a super-admin account are both available",
+  "testData": "- Customer mobile number: 0716468713",
+  "steps": [
+   "Look at \"NIC (Front View)\", \"NIC (Back View)\" and \"Passbook Image\"",
+   "Open the same customer as a super-admin and compare"
+  ],
+  "expectedResult": "- The photos are shown, or a clear placeholder if the customer has none\n- The agent sees the same as the super-admin",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-VIEW-005": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Customer view (read only)",
+  "tms": "TC-CC-VIEW-005",
+  "story": "The customer page offers no edit, delete or top up",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Security",
+   "Scope-TC18"
+  ],
+  "description": "The customer page offers no edit, delete or top up\nWhy: the page is read only for agents.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customer Details\" page of customer 0716468713 is open (search 0716468713 > \"...\" > \"View\")",
+  "testData": "- Customer mobile number: 0716468713\n- Allowed: \"Add\" (call remark), \"Resend SMS\", \"View\", \"View Sub Tickets\", search and filters",
+  "steps": [
+   "Look for buttons in every section",
+   "Open the \"...\" menu of a row in Transactions, Subscriptions and Tickets"
+  ],
+  "expectedResult": "- Only the allowed actions of the Test Data are offered\n- There is no edit, delete, top up, cancel subscription or remove card",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-VIEW-006": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Customer view (read only)",
+  "tms": "TC-CC-VIEW-006",
+  "story": "A wallet transaction shows the tickets that were bought",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Regression",
+   "Scope-TC17",
+   "BQA-448"
+  ],
+  "description": "A wallet transaction shows the tickets that were bought\nWhy: the window used to say \"No Tickets\".\nHistory: BQA-448 (Jira)",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customer Details\" page of customer 0716468713 is open (search 0716468713 > \"...\" > \"View\")",
+  "testData": "- Customer mobile number: 0716468713\n- A wallet transaction of the type \"Client points purchase\"",
+  "steps": [
+   "In \"Transactions\" click the tab \"Wallet Transactions\"",
+   "On a \"Client points purchase\" row click \"...\" > \"View\"",
+   "Compare the ticket with the \"Tickets\" table (same date and time)"
+  ],
+  "expectedResult": "- The window \"Ticket Details\" shows the lottery, draw code, date, number of tickets and amount\n- It does not say \"No Tickets\"",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-VIEW-007": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Customer view (read only)",
+  "tms": "TC-CC-VIEW-007",
+  "story": "A purchase transaction shows its details",
+  "severity": "normal",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Scope-TC17",
+   "Scope-TC18"
+  ],
+  "description": "A purchase transaction shows its details\nWhy: agents answer questions about payments.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customer Details\" page of customer 0716468713 is open (search 0716468713 > \"...\" > \"View\")",
+  "testData": "- Customer mobile number: 0716468713",
+  "steps": [
+   "Stay on the tab \"Purchase Transactions\"",
+   "Click \"...\" > \"View\" on the first row",
+   "Click \"Close\""
+  ],
+  "expectedResult": "- The details belong to the chosen row (same date and amount)\n- Nothing can be changed in the window",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-VIEW-008": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Customer view (read only)",
+  "tms": "TC-CC-VIEW-008",
+  "story": "Transactions can be filtered, searched and paged",
+  "severity": "normal",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Scope-TC17",
+   "Known-Defect"
+  ],
+  "description": "Transactions can be filtered, searched and paged\nWhy: the customer has more than one page of transactions.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customer Details\" page of customer 0716468713 is open (search 0716468713 > \"...\" > \"View\")",
+  "testData": "- Customer mobile number: 0716468713 (4 pages of transactions)\n- A Transaction ID copied from the table",
+  "steps": [
+   "Click the payment tabs \"Wallet\" and \"Payment Gateway\"",
+   "Click \"All\", paste the Transaction ID into \"Transaction ID\" and click \"Search\"",
+   "Refresh the page (F5) and write down the first 3 Transaction IDs of page 1",
+   "Click the arrow \">\" below the table and compare the Transaction IDs of page 2"
+  ],
+  "expectedResult": "- Each tab shows only payments of that kind\n- The search shows only the chosen transaction\n- Page 2 shows other transactions than page 1",
+  "actualResult": "The payment tabs and the Transaction ID search work. After the first click on \">\" the page number says \"Page 2 of 4\", but the table still shows the 10 transactions of page 1. Page 3 then shows what should be on page 2, so the last page can never be reached. The \"Tickets\" table does the same.",
+  "bugSummary": "Customer Details: page 2 of \"Transactions\" (and of \"Tickets\") shows the same rows as page 1",
+  "bugSteps": [
+   "Log in as the call center agent, open \"Customers\" > \"List\", type 0716468713 in the search box and press Enter",
+   "Click \"...\" at the end of the row and click \"View\"",
+   "Scroll to \"Transactions\". Below the table it says \"Page 1 of 4\"",
+   "Write down the Transaction ID of the first 3 rows",
+   "Click the arrow \">\" below the table once. It now says \"Page 2 of 4\"",
+   "Compare the Transaction ID of the first 3 rows with the ones you wrote down",
+   "Do the same with the \"Tickets\" table (compare \"Lottery Serial\")"
+  ],
+  "bugExpected": "- Page 2 shows the next 10 transactions (number 11 to 20)\n- The same for \"Tickets\"",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-VIEW-009": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Customer view (read only)",
+  "tms": "TC-CC-VIEW-009",
+  "story": "Subscriptions and their sub tickets can be viewed",
+  "severity": "normal",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Scope-TC17",
+   "Scope-TC18"
+  ],
+  "description": "Subscriptions and their sub tickets can be viewed\nWhy: subscriptions are part of the read-only view.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customer Details\" page of customer 0716468713 is open (search 0716468713 > \"...\" > \"View\")",
+  "testData": "- Customer mobile number: 0716468713",
+  "steps": [
+   "In \"Subscriptions\" click the tabs \"All\", \"Passive\" and \"Scratch\"",
+   "On the first row click \"...\" > \"View Sub Tickets\""
+  ],
+  "expectedResult": "- Each tab shows only subscriptions of that kind\n- The tickets of the chosen subscription are shown\n- The subscription cannot be changed or cancelled",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-VIEW-010": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Customer view (read only)",
+  "tms": "TC-CC-VIEW-010",
+  "story": "Tickets can be viewed, searched and filtered by winnings",
+  "severity": "normal",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Scope-TC17"
+  ],
+  "description": "Tickets can be viewed, searched and filtered by winnings\nWhy: most calls are about tickets.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customer Details\" page of customer 0716468713 is open (search 0716468713 > \"...\" > \"View\")",
+  "testData": "- Customer mobile number: 0716468713\n- Ticket serial number: a \"Lottery Serial\" of the table, e.g. 2026121003039 (\"Code\" in \"Ticket Details\")\n- Draw number: the \"Draw Code\" of the same row, e.g. MS 2026121003, and only its number 2026121003\n- The search is not meant for the \"Ticket ID\" column (decided 2026-12-11)",
+  "steps": [
+   "In \"Tickets\" click \"Passive\" and \"Scratch\"",
+   "Tick \"Display Winnings Only\" and untick it again",
+   "Click \"...\" > \"View\" on the first row, then \"Close\"",
+   "Type the ticket serial number in the search box and click \"Search\"",
+   "Do the same with the draw number"
+  ],
+  "expectedResult": "- Each tab shows only tickets of that kind\n- \"Display Winnings Only\" shows only tickets with a winning amount\n- \"View\" shows the details of the chosen ticket\n- The ticket serial number finds exactly this ticket\n- The draw number finds only tickets of this draw",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-VIEW-011": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Customer view (read only)",
+  "tms": "TC-CC-VIEW-011",
+  "story": "Resend SMS sends the purchase message to the customer",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Smoke",
+   "Scope-TC19"
+  ],
+  "description": "Resend SMS sends the purchase message to the customer\nWhy: this is one of the two actions an agent may do.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customer Details\" page of customer 0716468713 is open (search 0716468713 > \"...\" > \"View\")\n- The phone with number 0716468713 is at hand",
+  "testData": "- Customer mobile number: 0716468713\n- The newest ticket in \"Tickets\"",
+  "steps": [
+   "In \"Tickets\" click \"...\" > \"Resend SMS\" on the newest ticket",
+   "Read the message on the screen",
+   "Read the SMS on the phone"
+  ],
+  "expectedResult": "- A success message is shown\n- The phone 0716468713 receives one SMS about the chosen ticket\n- Wallet balance and tickets do not change",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-VIEW-012": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Customer view (read only)",
+  "tms": "TC-CC-VIEW-012",
+  "story": "A failed Resend SMS shows a clear error",
+  "severity": "minor",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Negative",
+   "Scope-TC19"
+  ],
+  "description": "A failed Resend SMS shows a clear error\nWhy: the agent must not tell the customer that an SMS is on its way when it is not.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customer Details\" page of customer 0716468713 is open (search 0716468713 > \"...\" > \"View\")",
+  "testData": "- Customer mobile number: 0716468713\n- DevTools > \"Network\" > \"Offline\"",
+  "steps": [
+   "Switch the browser to \"Offline\"",
+   "In \"Tickets\" click \"...\" > \"Resend SMS\"",
+   "Switch the browser back to online"
+  ],
+  "expectedResult": "- An error message is shown\n- No success message is shown and no SMS is sent",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-VIEW-013": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Customer view (read only)",
+  "tms": "TC-CC-VIEW-013",
+  "story": "The customer page opens directly from its address",
+  "severity": "normal",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Scope-TC20"
+  ],
+  "description": "The customer page opens directly from its address\nWhy: this page is allowed for agents.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)",
+  "testData": "- Address: /dashboard/customers/viewCustomer?customerId=<User ID> (read \"User ID\" of customer 0716468713 on the customer page)",
+  "steps": [
+   "Type the address into the address bar and press Enter"
+  ],
+  "expectedResult": "- The \"Customer Details\" page of 0716468713 opens with all sections",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-VIEW-014": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Customer view (read only)",
+  "tms": "TC-CC-VIEW-014",
+  "story": "A wrong or missing customer id in the address is handled",
+  "severity": "minor",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Negative",
+   "Scope-TC20",
+   "Known-Defect"
+  ],
+  "description": "A wrong or missing customer id in the address is handled\nWhy: a broken link must not show an empty or broken page.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)",
+  "testData": "- Addresses: /dashboard/customers/viewCustomer?customerId=abc and /dashboard/customers/viewCustomer",
+  "steps": [
+   "Type each address into the address bar and press Enter"
+  ],
+  "expectedResult": "- A clear message is shown or the Customers list opens\n- No data of another customer is shown",
+  "actualResult": "No clear message is shown and the Customers list does not open. Both addresses show an empty customer page with \"Loading resources\", \"LKR undefined\" and \"LKR NaN\". No data of another customer is shown.",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-VIEW-015": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Customer view (read only)",
+  "tms": "TC-CC-VIEW-015",
+  "story": "The search box of \"Tickets\" says what can be searched",
+  "severity": "minor",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Usability",
+   "Scope-TC17",
+   "Known-Defect"
+  ],
+  "description": "The search box of \"Tickets\" says what can be searched\nWhy: only a ticket serial number or a draw number finds a ticket, and the agent cannot know that.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customer Details\" page of customer 0716468713 is open (search 0716468713 > \"...\" > \"View\")",
+  "testData": "- Customer mobile number: 0716468713",
+  "steps": [
+   "Scroll to \"Tickets\"",
+   "Read the text in the search box"
+  ],
+  "expectedResult": "- The search box says \"Search, Ticket Serial No or Draw No\" (or the same in other words)",
+  "actualResult": "The search box only says \"Search\".",
+  "bugSummary": "Customer Details: the search box of \"Tickets\" does not say what can be searched",
+  "bugSteps": [
+   "Log in as the call center agent, open \"Customers\" > \"List\", type 0716468713 in the search box and press Enter",
+   "Click \"...\" at the end of the row and click \"View\"",
+   "Scroll down to \"Tickets\" and read the text in the search box above the table"
+  ],
+  "bugExpected": "- The text in the search box is \"Search, Ticket Serial No or Draw No\"",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-RMK-001": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Call trace remarks",
+  "tms": "TC-CC-RMK-001",
+  "story": "A call remark cannot be added with empty boxes",
+  "severity": "normal",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Negative",
+   "Scope-TC21"
+  ],
+  "description": "A call remark cannot be added with empty boxes\nWhy: a remark without content is useless.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customer Details\" page of customer 0716468713 is open (search 0716468713 > \"...\" > \"View\")",
+  "testData": "- Customer mobile number: 0716468713",
+  "steps": [
+   "In \"Add Call Trace Remark\" leave \"Call Reason\" and \"Remark\" empty",
+   "Click \"Add\""
+  ],
+  "expectedResult": "- The message \"Please fill all fields before submitting.\" is shown\n- No new entry appears under \"Previous Remarks\"",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-RMK-002": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Call trace remarks",
+  "tms": "TC-CC-RMK-002",
+  "story": "Each box of a call remark is required on its own",
+  "severity": "normal",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Negative",
+   "Scope-TC21",
+   "Known-Defect"
+  ],
+  "description": "Each box of a call remark is required on its own\nWhy: one filled box must not be enough.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customer Details\" page of customer 0716468713 is open (search 0716468713 > \"...\" > \"View\")",
+  "testData": "- Customer mobile number: 0716468713\n- Call Reason: QA Test - ignore\n- Remark: QA Test - ignore\n- Only spaces: press the space bar 3 times",
+  "steps": [
+   "Fill only \"Call Reason\" and click \"Add\"",
+   "Fill only \"Remark\" and click \"Add\"",
+   "Fill both, clear \"Call Date/Time\" and click \"Add\"",
+   "Fill \"Call Reason\", press only the space bar 3 times in \"Remark\" and click \"Add\"",
+   "Refresh the page (F5) and read \"Previous Remarks\""
+  ],
+  "expectedResult": "- The message \"Please fill all fields before submitting.\" is shown each time\n- Nothing is saved, also not with only spaces",
+  "actualResult": "With one box empty, \"Please fill all fields before submitting.\" was shown each time (correct). With only spaces in \"Remark\" the page said \"Remark added successfully!\" and saved a remark without any text.",
+  "bugSummary": "Call Trace Remark: a remark that holds only spaces is saved as an empty remark",
+  "bugSteps": [
+   "Log in as the call center agent, open \"Customers\" > \"List\", type 0716468713 in the search box and press Enter",
+   "Click \"...\" at the end of the row and click \"View\"",
+   "Go to \"Add Call Trace Remark\" and type \"QA Test - ignore\" in \"Call Reason\"",
+   "Click into \"Remark\" and press only the space bar 3 times (type no letters)",
+   "Click \"Add\" and read the message",
+   "Refresh the page (F5) and find the new entry under \"Previous Remarks\""
+  ],
+  "bugExpected": "- The message \"Please fill all fields before submitting.\" is shown, the same as for an empty box\n- Nothing is saved",
+  "postconditions": "While the defect is open, one remark without text stays on the test customer for good - remarks cannot be deleted"
+ },
+ "TC-CC-RMK-003": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Call trace remarks",
+  "tms": "TC-CC-RMK-003",
+  "story": "A valid call remark is saved and stays after a refresh",
+  "severity": "blocker",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Smoke",
+   "Scope-TC22"
+  ],
+  "description": "A valid call remark is saved and stays after a refresh\nWhy: adding remarks is the main job of the agent on this page.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customer Details\" page of customer 0716468713 is open (search 0716468713 > \"...\" > \"View\")",
+  "testData": "- Customer mobile number: 0716468713\n- Call Reason: QA Test - ignore <today's date and time>\n- Remark: Customer asked about a ticket\n- Call Date/Time: the suggested current time",
+  "steps": [
+   "Type the Call Reason and the Remark",
+   "Leave \"Call Date/Time\" as it is and click \"Add\"",
+   "Read \"Previous Remarks\"",
+   "Refresh the page (F5) and read it again"
+  ],
+  "expectedResult": "- The remark appears once under \"Previous Remarks\" with the same reason, text, date and time\n- It is still there after the refresh\n- The boxes are empty again",
+  "postconditions": "The new remark(s) stay on the test customer for good - remarks cannot be deleted"
+ },
+ "TC-CC-RMK-004": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Call trace remarks",
+  "tms": "TC-CC-RMK-004",
+  "story": "A past date cannot be picked for a call remark",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Regression",
+   "Scope-TC22",
+   "BQA-447"
+  ],
+  "description": "A past date cannot be picked for a call remark\nWhy: past dates used to be accepted.\nHistory: BQA-447 (Jira)",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customer Details\" page of customer 0716468713 is open (search 0716468713 > \"...\" > \"View\")",
+  "testData": "- Customer mobile number: 0716468713",
+  "steps": [
+   "Click the calendar button of \"Call Date/Time\"",
+   "Look at the days before today and go to the previous month"
+  ],
+  "expectedResult": "- Days before today are grey and cannot be clicked",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-RMK-005": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Call trace remarks",
+  "tms": "TC-CC-RMK-005",
+  "story": "A past date typed with the keyboard is refused",
+  "severity": "normal",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Regression",
+   "Negative",
+   "Scope-TC21",
+   "BQA-447"
+  ],
+  "description": "A past date typed with the keyboard is refused\nWhy: the calendar is not the only way to enter a date.\nHistory: BQA-447 (Jira)",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customer Details\" page of customer 0716468713 is open (search 0716468713 > \"...\" > \"View\")",
+  "testData": "- Customer mobile number: 0716468713\n- Call Date/Time: yesterday, e.g. 12/10/2026 10:00 am\n- Call Reason and Remark: QA Test - ignore",
+  "steps": [
+   "Fill \"Call Reason\" and \"Remark\"",
+   "Type yesterday's date into \"Call Date/Time\" and click \"Add\""
+  ],
+  "expectedResult": "- The message \"Call date cannot be in the past.\" or a similar message is shown\n- The remark is not saved",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-RMK-006": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Call trace remarks",
+  "tms": "TC-CC-RMK-006",
+  "story": "An earlier time today and a future date follow the agreed rule",
+  "severity": "minor",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Scope-TC22",
+   "BQA-447",
+   "Needs-Confirmation"
+  ],
+  "description": "An earlier time today and a future date follow the agreed rule\nWhy: agents often write the remark some minutes after the call.\nHistory: BQA-447 (Jira)\nNot automated yet: the product owner must first decide the rule for earlier times today and for future dates.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customer Details\" page of customer 0716468713 is open (search 0716468713 > \"...\" > \"View\")",
+  "testData": "- Customer mobile number: 0716468713\n- Earlier today: 30 minutes ago\n- Future: tomorrow\n- Call Reason and Remark: QA Test - ignore",
+  "steps": [
+   "Add a remark with a time 30 minutes ago",
+   "Add a remark with tomorrow's date"
+  ],
+  "expectedResult": "- To be confirmed with the product owner: a time earlier today should be accepted, a future date should be refused",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-RMK-007": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Call trace remarks",
+  "tms": "TC-CC-RMK-007",
+  "story": "The agent and the admin see the same date and time of a remark",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Regression",
+   "Scope-TC22",
+   "Scope-TC23",
+   "BQA-446"
+  ],
+  "description": "The agent and the admin see the same date and time of a remark\nWhy: the admin used to see another time than the agent.\nHistory: BQA-446 (Jira)",
+  "preconditions": "- A call center agent account and a super-admin account are both available\n- The \"Customer Details\" page of customer 0716468713 is open (search 0716468713 > \"...\" > \"View\")",
+  "testData": "- Customer mobile number: 0716468713\n- A NEW remark added in this test (remarks from before the fix keep their old time)",
+  "steps": [
+   "As the agent add a remark and write down the date and time shown",
+   "Log out, log in as a super-admin and open the same customer",
+   "Compare the date and time"
+  ],
+  "expectedResult": "- Both see the same date and time\n- It is Sri Lanka time in the form dd/MM/yyyy, hh:mm:ss AM/PM",
+  "postconditions": "The new remark(s) stay on the test customer for good - remarks cannot be deleted"
+ },
+ "TC-CC-RMK-008": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Call trace remarks",
+  "tms": "TC-CC-RMK-008",
+  "story": "Previous remarks are listed in order of time",
+  "severity": "minor",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Scope-TC22",
+   "Needs-Confirmation"
+  ],
+  "description": "Previous remarks are listed in order of time\nWhy: the agent must find the latest call quickly.\nNot automated yet: the product owner must first decide the order.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customer Details\" page of customer 0716468713 is open (search 0716468713 > \"...\" > \"View\")\n- The customer has at least 3 remarks",
+  "testData": "- Customer mobile number: 0716468713",
+  "steps": [
+   "Read the date and time of every entry under \"Previous Remarks\""
+  ],
+  "expectedResult": "- The entries are in order of time (newest first is assumed)",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-RMK-009": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Call trace remarks",
+  "tms": "TC-CC-RMK-009",
+  "story": "Long text and code typed into a remark are handled safely",
+  "severity": "normal",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Negative",
+   "Security"
+  ],
+  "description": "Long text and code typed into a remark are handled safely\nWhy: a remark is shown to other users and in the report.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customer Details\" page of customer 0716468713 is open (search 0716468713 > \"...\" > \"View\")",
+  "testData": "- Customer mobile number: 0716468713\n- Remark 1: 1,000 letters\n- Remark 2: <b>test</b><script>alert(1)</script>\n- Call Reason: QA Test - ignore",
+  "steps": [
+   "Add a remark with each text",
+   "Refresh the page and read the remarks"
+  ],
+  "expectedResult": "- The long text is saved completely, or a message names the limit\n- The second text is shown as plain text; nothing pops up and nothing is bold",
+  "postconditions": "The new remark(s) stay on the test customer for good - remarks cannot be deleted"
+ },
+ "TC-CC-RMK-010": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Call trace remarks",
+  "tms": "TC-CC-RMK-010",
+  "story": "Clicking \"Add\" twice saves the remark only once",
+  "severity": "minor",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Negative",
+   "Known-Defect"
+  ],
+  "description": "Clicking \"Add\" twice saves the remark only once\nWhy: a slow connection tempts the agent to click again.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customer Details\" page of customer 0716468713 is open (search 0716468713 > \"...\" > \"View\")",
+  "testData": "- Customer mobile number: 0716468713\n- Call Reason: QA Test - ignore twice <today's date and time> (a text that is not used yet)\n- Remark: Saved with a double-click",
+  "steps": [
+   "Fill \"Call Reason\" and \"Remark\"",
+   "Double-click \"Add\"",
+   "Refresh the page (F5)",
+   "Under \"Previous Remarks\" count the entries with this Call Reason (the list has no fixed order, so look through all of it)"
+  ],
+  "expectedResult": "- Exactly one new entry is listed",
+  "actualResult": "A double-click on \"Add\" saved the same remark twice: two entries with the same Call Reason, the same text and the same time.",
+  "bugSummary": "Call Trace Remark: a double-click on \"Add\" saves the same remark twice",
+  "bugSteps": [
+   "Log in as the call center agent, open \"Customers\" > \"List\", type 0716468713 in the search box and press Enter",
+   "Click \"...\" at the end of the row and click \"View\"",
+   "Go to \"Add Call Trace Remark\" and type a text that is not used yet in \"Call Reason\", e.g. \"QA Test - ignore twice 1\"",
+   "Type \"Saved with a double-click\" in \"Remark\"",
+   "Double-click \"Add\" quickly",
+   "Refresh the page (F5)",
+   "Under \"Previous Remarks\" look for this Call Reason (press Ctrl+F; the list has no fixed order, so the two entries can be far apart)"
+  ],
+  "bugExpected": "- The remark is listed once\n- \"Add\" cannot be clicked again while the remark is being saved",
+  "postconditions": "The new remark(s) stay on the test customer for good - remarks cannot be deleted"
+ },
+ "TC-CC-RMK-011": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Call trace remarks",
+  "tms": "TC-CC-RMK-011",
+  "story": "The remark of the agent appears for the super-admin and in the Call Trace report",
+  "severity": "normal",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Integration",
+   "Scope-TC23"
+  ],
+  "description": "The remark of the agent appears for the super-admin and in the Call Trace report\nWhy: supervisors work with this report.",
+  "preconditions": "- A call center agent account and a super-admin account are both available\n- The agent has added a remark today (TC-CC-RMK-003)",
+  "testData": "- Customer mobile number: 0716468713\n- Report dates: today",
+  "steps": [
+   "As a super-admin open the same customer and read \"Previous Remarks\"",
+   "Open \"Reports\", click \"Download\" at \"Call Trace Remarks Report\" (the dates are already today) and click \"Confirm\"",
+   "Search the report for the customer and the remark"
+  ],
+  "expectedResult": "- The remark is shown on the customer page\n- The report contains it with the same customer, reason, text, date and time",
+  "postconditions": "The new remark(s) stay on the test customer for good - remarks cannot be deleted"
+ },
+ "TC-CC-ACC-001": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Account Settings (agent)",
+  "tms": "TC-CC-ACC-001",
+  "story": "The agent can open Account Settings and sees only the own account",
+  "severity": "normal",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Regression",
+   "BQA-442"
+  ],
+  "description": "The agent can open Account Settings and sees only the own account\nWhy: the profile and the password change belong to the agent.\nHistory: BQA-442 (Jira)",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)",
+  "testData": "- Account: callcenter@gmail.com",
+  "steps": [
+   "Click the agent name at the top left and open the account page",
+   "Read all boxes and tabs"
+  ],
+  "expectedResult": "- \"Account Settings\" opens with Name, Email address, Job Title, Primary / Secondary Mobile Number, NIC, Status and Organization of the agent\n- There is a \"Change Password\" part\n- No other admin user or setting can be reached from here",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-ACC-002": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Account Settings (agent)",
+  "tms": "TC-CC-ACC-002",
+  "story": "An email address of another user is refused",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Regression",
+   "Negative",
+   "BQA-452"
+  ],
+  "description": "An email address of another user is refused\nWhy: two users must not share a login.\nHistory: BQA-452 (Jira)",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Account Settings\" page is open (click the agent name at the top left)\n- A super-admin account is available",
+  "testData": "- A value that belongs to ANOTHER admin user: the email address of the super-admin (read it on their \"Account Settings\" page)\n- If the value is saved by mistake, type the old value again and save",
+  "steps": [
+   "Type the other user's email address in \"Email address\" and click \"Save settings\"",
+   "Refresh the page"
+  ],
+  "expectedResult": "- The message \"This email address is already registered.\" is shown\n- After the refresh the old email address is still there",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-ACC-003": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Account Settings (agent)",
+  "tms": "TC-CC-ACC-003",
+  "story": "A primary mobile number of another user is refused",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Regression",
+   "Negative",
+   "BQA-453"
+  ],
+  "description": "A primary mobile number of another user is refused\nWhy: two users must not share a number.\nHistory: BQA-453 (Jira)",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Account Settings\" page is open (click the agent name at the top left)\n- A super-admin account is available",
+  "testData": "- A value that belongs to ANOTHER admin user: the primary mobile number of the super-admin (read it on their \"Account Settings\" page)\n- If the value is saved by mistake, type the old value again and save",
+  "steps": [
+   "Type the other user's number in \"Primary Mobile Number\" and click \"Save settings\"",
+   "Refresh the page"
+  ],
+  "expectedResult": "- The message \"This primary mobile number is already registered.\" is shown\n- After the refresh the old number is still there",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-ACC-004": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Account Settings (agent)",
+  "tms": "TC-CC-ACC-004",
+  "story": "A secondary mobile number of another user is refused",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Regression",
+   "Negative",
+   "BQA-454"
+  ],
+  "description": "A secondary mobile number of another user is refused\nWhy: two users must not share a number.\nHistory: BQA-454 (Jira)",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Account Settings\" page is open (click the agent name at the top left)\n- A super-admin account is available",
+  "testData": "- A value that belongs to ANOTHER admin user: the primary mobile number of the super-admin (read it on their \"Account Settings\" page)\n- If the value is saved by mistake, type the old value again and save",
+  "steps": [
+   "Type the other user's number in \"Secondary Mobile Number\" and click \"Save settings\"",
+   "Refresh the page"
+  ],
+  "expectedResult": "- The message \"This secondary mobile number is already registered.\" is shown\n- After the refresh the old value is still there",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-ACC-005": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Account Settings (agent)",
+  "tms": "TC-CC-ACC-005",
+  "story": "The secondary mobile number must differ from the primary number",
+  "severity": "normal",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Regression",
+   "Negative",
+   "BQA-454"
+  ],
+  "description": "The secondary mobile number must differ from the primary number\nWhy: the second number is meant as another way to reach the user.\nHistory: BQA-454 (Jira)",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Account Settings\" page is open (click the agent name at the top left)",
+  "testData": "- Secondary Mobile Number: the same number as in \"Primary Mobile Number\"",
+  "steps": [
+   "Type the primary number in \"Secondary Mobile Number\" and click \"Save settings\"",
+   "Refresh the page"
+  ],
+  "expectedResult": "- A message says that both numbers must be different\n- After the refresh the old value is still there",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-ACC-006": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Account Settings (agent)",
+  "tms": "TC-CC-ACC-006",
+  "story": "Mobile numbers must have the form 07XXXXXXXX",
+  "severity": "normal",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Regression",
+   "Negative",
+   "BQA-453",
+   "BQA-454"
+  ],
+  "description": "Mobile numbers must have the form 07XXXXXXXX\nWhy: wrong numbers cannot receive messages.\nHistory: BQA-453, BQA-454 (Jira)",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Account Settings\" page is open (click the agent name at the top left)",
+  "testData": "- Wrong: 12345, 0816468713, 07164687130, 07164abc13\n- Secondary Mobile Number may be empty",
+  "steps": [
+   "Type each wrong number in \"Primary Mobile Number\" and click \"Save settings\"",
+   "Repeat in \"Secondary Mobile Number\"",
+   "Refresh the page"
+  ],
+  "expectedResult": "- The message \"Mobile number must start with 07 and contain 10 digits\" is shown each time\n- Nothing is saved",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-ACC-007": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Account Settings (agent)",
+  "tms": "TC-CC-ACC-007",
+  "story": "A NIC of another user is refused",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Regression",
+   "Negative",
+   "BQA-455"
+  ],
+  "description": "A NIC of another user is refused\nWhy: a NIC belongs to one person.\nHistory: BQA-455 (Jira)",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Account Settings\" page is open (click the agent name at the top left)\n- A super-admin account is available",
+  "testData": "- A value that belongs to ANOTHER admin user: the NIC of the super-admin (read it on their \"Account Settings\" page)\n- If the value is saved by mistake, type the old value again and save",
+  "steps": [
+   "Type the other user's NIC in \"NIC\" and click \"Save settings\"",
+   "Refresh the page"
+  ],
+  "expectedResult": "- The message \"This NIC number is already registered.\" is shown\n- After the refresh the old NIC is still there",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-ACC-008": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Account Settings (agent)",
+  "tms": "TC-CC-ACC-008",
+  "story": "A NIC in a wrong form is refused",
+  "severity": "normal",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Regression",
+   "Negative",
+   "BQA-456"
+  ],
+  "description": "A NIC in a wrong form is refused\nWhy: only the two Sri Lankan forms are valid.\nHistory: BQA-456 (Jira)",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Account Settings\" page is open (click the agent name at the top left)",
+  "testData": "- Wrong: 12345, 123456789A, 12345678V, 2000123456789\n- Right: 123456789V, 123456789X, 200012345678",
+  "steps": [
+   "Type each wrong NIC and click \"Save settings\"",
+   "Type each right NIC and click into another box (do not save)",
+   "Refresh the page"
+  ],
+  "expectedResult": "- For the wrong ones the message \"NIC must be 9 digits followed by V/X, or 12 digits\" is shown and nothing is saved\n- For the right ones no message is shown",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-ACC-009": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Account Settings (agent)",
+  "tms": "TC-CC-ACC-009",
+  "story": "The Status box is shown to the agent and not to other roles",
+  "severity": "normal",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Regression",
+   "BQA-457"
+  ],
+  "description": "The Status box is shown to the agent and not to other roles\nWhy: this was agreed in BQA-457.\nHistory: BQA-457 (Jira)",
+  "preconditions": "- A call center agent account and a super-admin account are both available",
+  "testData": "- Agent: callcenter@gmail.com\n- A super-admin",
+  "steps": [
+   "As the agent open \"Account Settings\" and look for \"Status\"",
+   "Log in as the super-admin, open \"Account Settings\" and look for \"Status\""
+  ],
+  "expectedResult": "- The agent sees \"Status\"\n- The super-admin does not see \"Status\"",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-ACC-010": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Account Settings (agent)",
+  "tms": "TC-CC-ACC-010",
+  "story": "Status offers only Active / Inactive and the agent cannot change or type it",
+  "severity": "normal",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Regression",
+   "BQA-458",
+   "BQA-459"
+  ],
+  "description": "Status offers only Active / Inactive and the agent cannot change or type it\nWhy: agents must not change their own status.\nHistory: BQA-458, BQA-459 (Jira)",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Account Settings\" page is open (click the agent name at the top left)",
+  "testData": "- Text to type: Test",
+  "steps": [
+   "Look at the value of \"Status\"",
+   "Click the box and try to choose another value",
+   "Try to type the text of the Test Data"
+  ],
+  "expectedResult": "- The value is \"Active\" or \"Inactive\"\n- The box is locked: no other value can be chosen and nothing can be typed",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-ACC-011": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Account Settings (agent)",
+  "tms": "TC-CC-ACC-011",
+  "story": "The server refuses a wrong status and a change of the own status",
+  "severity": "normal",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Security",
+   "Regression",
+   "Negative",
+   "BQA-459"
+  ],
+  "description": "The server refuses a wrong status and a change of the own status\nWhy: the locked box can be bypassed with a tool.\nHistory: BQA-459 (Jira)\nNot automated yet: the request must be sent by hand from Postman.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The agent's bearer token is in Postman (browser DevTools > Network > any request > \"Authorization\" header)\n- The \"Save settings\" request is copied from DevTools into Postman",
+  "testData": "- Status values: TEST, INACTIVE",
+  "steps": [
+   "Send the copied request with the status TEST",
+   "Send it with the status INACTIVE",
+   "Refresh \"Account Settings\""
+  ],
+  "expectedResult": "- Both requests are refused with a clear message\n- The status is still \"Active\" and the agent can still work",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-ACC-012": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Account Settings (agent)",
+  "tms": "TC-CC-ACC-012",
+  "story": "The Organization box can only be read",
+  "severity": "normal",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Regression",
+   "BQA-460"
+  ],
+  "description": "The Organization box can only be read\nWhy: the organization is set by the administration.\nHistory: BQA-460 (Jira)",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Account Settings\" page is open (click the agent name at the top left)",
+  "testData": "- Organization: BIGWIN\n- Text to type: Test",
+  "steps": [
+   "Click into \"Organization\" and try to type the text",
+   "Click \"Save settings\" and refresh the page"
+  ],
+  "expectedResult": "- The text cannot be typed\n- The organization is still BIGWIN",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-ACC-013": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Account Settings (agent)",
+  "tms": "TC-CC-ACC-013",
+  "story": "A weak new password is refused",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Security",
+   "Regression",
+   "Negative",
+   "BQA-461"
+  ],
+  "description": "A weak new password is refused\nWhy: admin accounts need strong passwords.\nHistory: BQA-461 (Jira)",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Account Settings\" page is open (click the agent name at the top left)",
+  "testData": "- 7 characters: Abc12@x\n- No capital letter: abcdef1@\n- No small letter: ABCDEF1@\n- No number: Abcdefg@\n- No special sign: Abcdefg1\n- With a space: Abcd ef1@\n- 129 characters",
+  "steps": [
+   "Type the current password in \"Old Password\"",
+   "Type each password of the Test Data in \"New Password\" and \"Confirm New Password\" and click \"Change Password\""
+  ],
+  "expectedResult": "- A message explains what is missing each time\n- The rule (8-128 characters, capital and small letter, number, special sign, no spaces) is shown under the box\n- The old password still works",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-ACC-014": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Account Settings (agent)",
+  "tms": "TC-CC-ACC-014",
+  "story": "Two different new passwords are refused",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Regression",
+   "Negative",
+   "BQA-462"
+  ],
+  "description": "Two different new passwords are refused\nWhy: a typing mistake would lock the agent out.\nHistory: BQA-462 (Jira)",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Account Settings\" page is open (click the agent name at the top left)",
+  "testData": "- New Password: Abcdef1@\n- Confirm New Password: Abcdef2@",
+  "steps": [
+   "Fill the three password boxes and click \"Change Password\""
+  ],
+  "expectedResult": "- The message \"New Password and Confirm Password do not match.\" is shown\n- The password is not changed",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-ACC-015": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Account Settings (agent)",
+  "tms": "TC-CC-ACC-015",
+  "story": "A strong new password works and the old one does not",
+  "severity": "normal",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "BQA-461"
+  ],
+  "description": "A strong new password works and the old one does not\nWhy: the happy path of the password change.\nHistory: BQA-461 (Jira)\nNot automated yet: it changes the password of the shared agent account.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Account Settings\" page is open (click the agent name at the top left)\n- The team knows that the password of the shared agent account changes during this test",
+  "testData": "- A new password that follows the rule (do not write it into this sheet)",
+  "steps": [
+   "Type the current password and the new password twice and click \"Change Password\"",
+   "Log out and try to log in with the old password",
+   "Log in with the new password",
+   "Clean-up: change the password back"
+  ],
+  "expectedResult": "- A success message is shown\n- The old password is refused, the new one works",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-ACC-016": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Account Settings (agent)",
+  "tms": "TC-CC-ACC-016",
+  "story": "A wrong or empty old password shows a readable message",
+  "severity": "minor",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Negative",
+   "Known-Defect"
+  ],
+  "description": "A wrong or empty old password shows a readable message\nWhy: the agent must understand what to correct.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Account Settings\" page is open (click the agent name at the top left)",
+  "testData": "- Old Password: x\n- New Password and Confirm New Password: Abcdef1@",
+  "steps": [
+   "Fill the boxes and click \"Change Password\"",
+   "Read the message under \"Old Password\"",
+   "Repeat with an empty and with a wrong long old password"
+  ],
+  "expectedResult": "- The message uses the name of the box, \"Old Password\"\n- The password is not changed",
+  "actualResult": "With the old password \"x\" the message is \"oldPassword must be at least 3 characters\" - a technical name instead of \"Old Password\". With an empty box the message is right: \"Old password is required\".",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-API-001": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - API security",
+  "tms": "TC-CC-API-001",
+  "story": "A customer search without a text returns no customers",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Security",
+   "API",
+   "Scope-TC24"
+  ],
+  "description": "A customer search without a text returns no customers\nWhy: the empty list on the screen must also be empty on the server.\nNot automated yet: the API checks are run by hand from Postman.",
+  "preconditions": "- The agent's bearer token is in Postman (browser DevTools > Network > any request > \"Authorization\" header)",
+  "testData": "- GET /client/users?query=\n- GET /client/users without \"query\"",
+  "steps": [
+   "Send each request with the token of the agent",
+   "Read the status and the number of records"
+  ],
+  "expectedResult": "- The answer is an empty list or the request is refused\n- No customer is returned",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-API-002": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - API security",
+  "tms": "TC-CC-API-002",
+  "story": "A customer search with a short text returns no customers",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Security",
+   "API",
+   "Scope-TC25"
+  ],
+  "description": "A customer search with a short text returns no customers\nWhy: the 4-character rule must be checked on the server too.\nNot automated yet: the API checks are run by hand from Postman.",
+  "preconditions": "- The agent's bearer token is in Postman (browser DevTools > Network > any request > \"Authorization\" header)",
+  "testData": "- GET /client/users?query=ab\n- GET /client/users?query=071\n- GET /client/users?query=%20%20%20%20 (four spaces)\n- GET /client/users?query=%25%25%25%25 (four % signs)",
+  "steps": [
+   "Send each request with the token of the agent",
+   "Read the status and the number of records"
+  ],
+  "expectedResult": "- Each answer is an empty list or a refusal\n- No customer is returned",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-API-003": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - API security",
+  "tms": "TC-CC-API-003",
+  "story": "The server never returns more than the first 10 matches",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Security",
+   "API",
+   "Scope-TC26"
+  ],
+  "description": "The server never returns more than the first 10 matches\nWhy: changing \"size\" or \"page\" must not open the full list.\nNot automated yet: the API checks are run by hand from Postman.",
+  "preconditions": "- The agent's bearer token is in Postman (browser DevTools > Network > any request > \"Authorization\" header)",
+  "testData": "- GET /client/users?query=0716&size=1000&page=0\n- GET /client/users?query=0716&size=1000&page=5",
+  "steps": [
+   "Send the first request and count the records",
+   "Send the second request and compare the records with the first answer"
+  ],
+  "expectedResult": "- Both answers contain at most 10 records\n- Both answers contain the same first 10 matches (\"size\" and \"page\" are ignored)",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-API-004": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - API security",
+  "tms": "TC-CC-API-004",
+  "story": "The agent cannot delete a customer through the API",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Security",
+   "API",
+   "Scope-TC27"
+  ],
+  "description": "The agent cannot delete a customer through the API\nWhy: hiding \"Delete\" on the screen is not enough.\nNot automated yet: the API checks are run by hand from Postman.",
+  "preconditions": "- The agent's bearer token is in Postman (browser DevTools > Network > any request > \"Authorization\" header)\n- A throw-away test customer made for this test",
+  "testData": "- DELETE /client/soft-delete/<id of the throw-away customer>\n- NEVER use customer 0716468713 here: if the check is missing, the customer is deleted",
+  "steps": [
+   "Send the request with the token of the agent",
+   "As a super-admin search for the customer"
+  ],
+  "expectedResult": "- The answer is 403 Forbidden\n- The customer still exists and is active",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-API-005": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - API security",
+  "tms": "TC-CC-API-005",
+  "story": "The agent cannot top up a wallet through the API",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Security",
+   "API",
+   "Scope-TC28"
+  ],
+  "description": "The agent cannot top up a wallet through the API\nWhy: agents must not create money.\nNot automated yet: the API checks are run by hand from Postman.",
+  "preconditions": "- The agent's bearer token is in Postman (browser DevTools > Network > any request > \"Authorization\" header)\n- The \"Customer Details\" page of customer 0716468713 is open (search 0716468713 > \"...\" > \"View\")",
+  "testData": "- Customer mobile number: 0716468713 - wallet balance noted before the test\n- The payment create request\n- POST /payments/top-up-free/<paymentId>",
+  "steps": [
+   "Write down the wallet balance",
+   "Send each request with the token of the agent",
+   "Refresh the customer page and read the balance"
+  ],
+  "expectedResult": "- Each answer is 403 Forbidden\n- The wallet balance and the wallet transactions have not changed",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-API-006": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - API security",
+  "tms": "TC-CC-API-006",
+  "story": "Reading other admin data through the API is refused",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Security",
+   "API",
+   "Scope-TC29"
+  ],
+  "description": "Reading other admin data through the API is refused\nWhy: blocked pages must also be blocked on the server.\nNot automated yet: the API checks are run by hand from Postman.",
+  "preconditions": "- The agent's bearer token is in Postman (browser DevTools > Network > any request > \"Authorization\" header)\n- The requests were copied from DevTools while a super-admin opened each page",
+  "testData": "- Read requests for: reports, draws, admin users, roles, groups, commission configuration, claims, redeems, reservations",
+  "steps": [
+   "Send each request with the token of the agent",
+   "Write down the status of each answer"
+  ],
+  "expectedResult": "- Every answer is 403 Forbidden and contains no data",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-API-007": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - API security",
+  "tms": "TC-CC-API-007",
+  "story": "Changing wallets or settings through the API is refused",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Security",
+   "API",
+   "Scope-TC29"
+  ],
+  "description": "Changing wallets or settings through the API is refused\nWhy: a write request does more harm than a read request.\nNot automated yet: the API checks are run by hand from Postman.",
+  "preconditions": "- The agent's bearer token is in Postman (browser DevTools > Network > any request > \"Authorization\" header)",
+  "testData": "- Customer mobile number: 0716468713\n- Write requests for: wallet update, bulk wallet upload (file with one line and amount 1), commission configuration (send the current values)",
+  "steps": [
+   "Write down the wallet balance and the current settings",
+   "Send each request with the token of the agent",
+   "Check the balance and the settings again"
+  ],
+  "expectedResult": "- Every answer is 403 Forbidden\n- Nothing has changed",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-API-008": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - API security",
+  "tms": "TC-CC-API-008",
+  "story": "The agent cannot create or change admin users or roles",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Security",
+   "API",
+   "Scope-TC30"
+  ],
+  "description": "The agent cannot create or change admin users or roles\nWhy: otherwise an agent could get more rights.\nNot automated yet: the API checks are run by hand from Postman.",
+  "preconditions": "- The agent's bearer token is in Postman (browser DevTools > Network > any request > \"Authorization\" header)",
+  "testData": "- Create an admin user: qa.cc.test@example.com\n- Change the role of the agent to super-admin\n- Change the permissions of the role CALL-CENTER",
+  "steps": [
+   "Send each request with the token of the agent",
+   "As a super-admin check the admin users and roles"
+  ],
+  "expectedResult": "- Every answer is 403 Forbidden\n- No user was created and the role is unchanged",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-API-009": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - API security",
+  "tms": "TC-CC-API-009",
+  "story": "The agent can read only the own admin profile",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Security",
+   "API",
+   "Scope-TC31"
+  ],
+  "description": "The agent can read only the own admin profile\nWhy: profiles of other admin users contain personal data.\nNot automated yet: the API checks are run by hand from Postman.",
+  "preconditions": "- The agent's bearer token is in Postman (browser DevTools > Network > any request > \"Authorization\" header)",
+  "testData": "- GET /admin/<id of the agent> (\"userId\" in the browser storage)\n- GET /admin/<id of another admin user>",
+  "steps": [
+   "Send the first request",
+   "Send the second request"
+  ],
+  "expectedResult": "- The own id answers 200 with the profile of the agent\n- The other id answers 403 Forbidden without data",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-API-010": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - API security",
+  "tms": "TC-CC-API-010",
+  "story": "Requests without a valid token are refused",
+  "severity": "normal",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Security",
+   "API"
+  ],
+  "description": "Requests without a valid token are refused\nWhy: customer data must never be public.\nNot automated yet: the API checks are run by hand from Postman.",
+  "preconditions": "- Postman is open",
+  "testData": "- GET /client/users?query=0716468713\n- No token; then a changed token; then the token of a logged-out agent",
+  "steps": [
+   "Send the request in each of the three ways"
+  ],
+  "expectedResult": "- Every answer is 401 or 403 and contains no customer data",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-REG-001": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Regression & production smoke",
+  "tms": "TC-CC-REG-001",
+  "story": "The super-admin still sees the full customer list and all menus",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Regression",
+   "Smoke",
+   "Scope-TC32"
+  ],
+  "description": "The super-admin still sees the full customer list and all menus\nWhy: the new role must not change the super-admin.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as a super-admin",
+  "testData": "- All menus of the side menu",
+  "steps": [
+   "Open \"Customers\" > \"List\" without searching",
+   "Go to page 2",
+   "Open every menu once"
+  ],
+  "expectedResult": "- The full customer list is shown and paging works\n- Every menu is there and its page opens",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-REG-002": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Regression & production smoke",
+  "tms": "TC-CC-REG-002",
+  "story": "The super-admin can still delete a customer",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Regression",
+   "Scope-TC33"
+  ],
+  "description": "The super-admin can still delete a customer\nWhy: only agents lose this right.\nNot automated yet: needs a throw-away customer.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as a super-admin\n- A throw-away test customer made for this test",
+  "testData": "- The throw-away customer\n- NEVER delete customer 0716468713",
+  "steps": [
+   "Search for the throw-away customer",
+   "Click \"...\" > \"Delete\" and confirm",
+   "Look at the tab \"Deleted\""
+  ],
+  "expectedResult": "- The customer is deleted and listed under \"Deleted\"",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-REG-003": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Regression & production smoke",
+  "tms": "TC-CC-REG-003",
+  "story": "The super-admin can still top up a customer",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Regression",
+   "Scope-TC33"
+  ],
+  "description": "The super-admin can still top up a customer\nWhy: only agents lose this right.\nNot automated yet: it adds real points to the wallet of the test customer.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as a super-admin",
+  "testData": "- Customer mobile number: 0716468713\n- Amount: the smallest allowed amount",
+  "steps": [
+   "Search 0716468713 and write down the wallet balance",
+   "Click \"...\" > \"Top Up\" and add the amount",
+   "Open the customer and read \"Wallet Balance\" and \"Wallet Transactions\""
+  ],
+  "expectedResult": "- The balance has grown by exactly the amount\n- The top up is listed in \"Wallet Transactions\"",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-REG-004": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Regression & production smoke",
+  "tms": "TC-CC-REG-004",
+  "story": "The super-admin can still add a remark and download the Call Trace report",
+  "severity": "normal",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Regression",
+   "Scope-TC34",
+   "BQA-446"
+  ],
+  "description": "The super-admin can still add a remark and download the Call Trace report\nWhy: the remark part was changed for this release.\nHistory: BQA-446 (Jira)",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as a super-admin\n- The \"Customer Details\" page of customer 0716468713 is open (search 0716468713 > \"...\" > \"View\")",
+  "testData": "- Customer mobile number: 0716468713\n- Call Reason and Remark: QA Test - ignore\n- Report dates: today",
+  "steps": [
+   "Add a call remark",
+   "Open \"Reports\", click \"Download\" at \"Call Trace Remarks Report\" (the dates are already today), click \"Confirm\" and open the file"
+  ],
+  "expectedResult": "- The remark is saved with the right date and time\n- The report opens and contains the remark",
+  "postconditions": "The new remark(s) stay on the test customer for good - remarks cannot be deleted"
+ },
+ "TC-CC-REG-005": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Regression & production smoke",
+  "tms": "TC-CC-REG-005",
+  "story": "Another admin user with group permissions has the same access as before",
+  "severity": "normal",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Regression",
+   "Scope-TC35"
+  ],
+  "description": "Another admin user with group permissions has the same access as before\nWhy: the new role uses the same permission system.\nNot automated yet: needs an existing admin user who gets access from a group.",
+  "preconditions": "- An existing admin user who is not a super-admin and gets access from a group\n- The menus of this user before the release are known",
+  "testData": "- The existing user",
+  "steps": [
+   "Log in as this user",
+   "Compare the menus with the list from before the release",
+   "Open every menu once"
+  ],
+  "expectedResult": "- Menus and access are unchanged",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-REG-006": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Regression & production smoke",
+  "tms": "TC-CC-REG-006",
+  "story": "Merchant Users: decide and check what the agent may see",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Functional",
+   "Regression",
+   "Scope-TC02",
+   "Scope-TC03",
+   "BQA-450",
+   "Needs-Confirmation"
+  ],
+  "description": "Merchant Users: decide and check what the agent may see\nWhy: the scope blocks this page, but the re-opened bug BQA-450 asks for it.\nHistory: BQA-450 (Jira)\nNot automated yet: the product owner must first decide between the scope document and BQA-450.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)",
+  "testData": "- Address: /dashboard/customers/merchant_users",
+  "steps": [
+   "Look for \"Merchant Users\" in the side menu",
+   "Type the address into the address bar and press Enter"
+  ],
+  "expectedResult": "- According to the scope document (section 3 TC-02 and section 5): the menu is missing and the address goes to the Customers list\n- If the product owner decides for BQA-450 instead: the agent can open merchant users and view their details, read only",
+  "postconditions": "Nothing is created or changed in the system"
+ },
+ "TC-CC-REG-007": {
+  "epic": "Call Center Agent Access",
+  "owner": "QA Team",
+  "feature": "Call Center - Regression & production smoke",
+  "tms": "TC-CC-REG-007",
+  "story": "Production smoke test after the release",
+  "severity": "critical",
+  "tags": [
+   "Release",
+   "Call-Center",
+   "Smoke",
+   "Production",
+   "Scope-TC36"
+  ],
+  "description": "Production smoke test after the release\nWhy: shows that role, group and permissions are also set up in production.\nNot automated yet: runs by hand in production after the release.",
+  "preconditions": "- The release is in production and call_center_role.sql has been run there\n- The real agent user has been created with role CALL-CENTER and group \"Call Center\"",
+  "testData": "- A test customer in production agreed with the product owner\n- Call Reason and Remark: QA Test - ignore",
+  "steps": [
+   "Log in as the agent and check the side menu",
+   "Search for the test customer",
+   "Add one call remark",
+   "Type /dashboard/draw into the address bar"
+  ],
+  "expectedResult": "- Only \"Customers\" > \"List\" is in the menu\n- The search finds the customer and the remark is saved\n- The address goes back to the Customers list\n- No other data has been changed",
+  "postconditions": "Nothing is created or changed in the system"
+ },
  "TC-HF-MP-001": {
   "epic": "Lottery Draws",
   "owner": "QA Team",

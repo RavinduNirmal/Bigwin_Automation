@@ -5,7 +5,8 @@ Updates, for every test case id found in test case sheet/**/BigWin*.xlsx:
   * test case tabs: Description, PreConditions, Test Data, Test Steps (numbered), Expected Result;
     Actual Results of FAILED cases with a known defect = the plain-language actual result from the metadata;
   * Index "Suite Matrix": Description;
-  * Bug Sheet: Summary, PreCondition, Test Data, Steps To Reproduce, Expected Result (and Actual Results of open bugs).
+  * Bug Sheet (metadata bugSummary / bugSteps / bugExpected when given, else the texts of the case): Summary, PreCondition, Test Data, Steps To Reproduce, Expected Result (and Actual Results of open bugs).
+A bug with Developer Status "Rejected" (not valid) keeps the text it was raised with.
 Never touches statuses, bug ids / bug status, executed date / by or comments (those belong to the results sync).
 Global Checksum cases (TC-LD-CHK-*) keep their hand-written plain texts.
 Input: playwright/.excel-sync/metadata.json (written by scripts/excel/metadata-dump.spec.ts).
@@ -79,14 +80,15 @@ def refresh(wb, meta):
             mod_tc = str(bs.cell(r, S.B_MOD).value or '')
             tc = mod_tc.split(' / ')[-1].split(',')[0].strip()
             m = meta.get(tc)
-            if not m or tc.startswith(SKIP_PREFIX):
+            if not m or tc.startswith(SKIP_PREFIX) or not S.BUG_RE.match(bid) or bs.cell(r, S.B_DEV).value == 'Rejected':   # Jira bugs (BQA-nnn) keep their Jira text
                 continue
             t = texts(m)
-            summary = t['desc'].split('\n')[0]
+            summary = m.get('bugSummary') or t['desc'].split('\n')[0]
             old_sum = str(bs.cell(r, S.B_SUM).value or '')
             if ' - blocked: ' in old_sum:      # keep the "blocked by" root cause of split bugs
                 summary += ' - blocked: ' + old_sum.split(' - blocked: ', 1)[1]
-            vals = {S.B_SUM: summary, S.B_PRE: t['pre'], S.B_DATA: t['data'], S.B_STEPS: t['steps'], S.B_EXP: t['expected']}
+            vals = {S.B_SUM: summary, S.B_PRE: t['pre'], S.B_DATA: t['data'], S.B_STEPS: numbered(m.get('bugSteps')) or t['steps'],
+                    S.B_EXP: m.get('bugExpected') or t['expected']}
             if t['actual'] and bs.cell(r, S.B_QA).value != 'Closed' and ' - blocked: ' not in old_sum:
                 vals[S.B_ACT] = t['actual']
             for c, v in vals.items():

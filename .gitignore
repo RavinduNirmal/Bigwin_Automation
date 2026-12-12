@@ -24,11 +24,18 @@ test-scenarios
 test case sheet
 release notes
 
+# ---------- Local documents ----------
+/requirements/
+/technical-docs/
+/test plans/
+
 # ---------- Secrets / local environment ----------
 # Real values live only on each machine (or in CI secrets). .env.example is the committed template.
 .env
 .env.*
 !.env.example
+# Personal / secret test accounts (e.g. the call center agent password)
+/config/env/*.local.json
 
 # ---------- Editor ----------
 # Ignore personal VS Code settings, but share the team's MCP server config
@@ -57,3 +64,6 @@ Thumbs.db
 test-results-rerun*.json
 network-rerun-summary.json
 /playwright/.plan-data/
+
+# Videos of defects for the bug reports (they show customer data)
+/bug-videos/

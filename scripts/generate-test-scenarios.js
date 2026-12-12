@@ -53,7 +53,7 @@ for (const file of walk(path.join(ROOT, 'tests'))) {
 
 // ---- plan notes (reason a scenario is not automated / not verifiable)
 const planNote = {};
-for (const plan of ['lottery-type', 'lottery-brand', 'lottery-draw', 'lottery-draw-checksum']) {
+for (const plan of ['lottery-type', 'lottery-brand', 'lottery-draw', 'lottery-draw-checksum', 'call-center']) {
   const file = path.join(ROOT, 'specs', `${plan}-test-plan.md`);
   if (!fs.existsSync(file)) continue;
   for (const m of fs.readFileSync(file, 'utf8').matchAll(/^#### [\d.]+ (TC-[A-Z0-9]+-[A-Z0-9]+-\d+): (.*)$/gm)) {
@@ -76,6 +76,9 @@ const MODULES = [
   { key: 'LotteryDrawMetadata', group: 'Lottery', title: 'Lottery Draw', tab: 'Lottery Draw', colour: 'FFF1C232',
     area: 'Sidebar Lottery Draws > Draws - create draw with ticket DBF + MD5, Review / Approve, scheduled stages, row actions (+ ticket DBF service)', route: '/dashboard/draw',
     specs: 'tests/e2e/lottery-draw/ + tests/unit/ (+ release: tests/e2e/lottery-draw/checksum/ - planned)', plan: 'specs/lottery-draw-test-plan.md + specs/lottery-draw-checksum-test-plan.md (release: Global Checksum)', meta: 'data/metadata/lottery-draw/ (release: checksum.metadata.ts)', npm: 'npm run test:lottery-draw' },
+  { key: 'CallCenterMetadata', group: 'Customers', title: 'Call Center Agent Access', tab: 'Call Center Access', colour: 'FF45818E',
+    area: 'RELEASE 2026-12 - role CALL-CENTER: Customers > List only, customer page read only, call trace remarks, own Account Settings', route: '/dashboard/customers/list',
+    specs: 'tests/e2e/call-center/', plan: 'specs/call-center-test-plan.md', meta: 'data/metadata/call-center/', npm: 'npm run test:call-center' },
 ];
 /**
  * Release tracking tabs: a release's scenarios stay in their module tab AND get their own tab here.
@@ -91,6 +94,7 @@ const CATEGORY = {
   LOGIN: 'Login', NAV: 'Navigation & Display', CR: 'Create', VAL: 'Create Draw Validation', ED: 'Edit', DEL: 'Delete', SRCH: 'Search',
   TBL: 'Tabs, Table & Paging', APR: 'Review & Approval', USE: 'Ready For Use', VIEW: 'Draw View Page', ACT: 'Row Actions',
   LC: 'Lifecycle (scheduled stages)', DEMO: 'Demo - all stages', LOG: 'Logs & Audit', A11Y: 'Accessibility', PAR: 'Parallel Safety',
+  RMK: 'Call Trace Remarks', ACC: 'Account Settings (agent)', API: 'API Security', REG: 'Regression & Production Smoke',
   SEC: 'Security', DBF: 'Ticket DBF Service (unit tests)',
 };
 const ORDER = Object.keys(CATEGORY);
@@ -107,7 +111,9 @@ const categoryOf = (id) => {
   const p = id.split('-');
   return p[1] === 'DBF' ? 'DBF' : p[1] === 'LOGIN' ? 'LOGIN' : p[2];
 };
+const CC_LABEL = { NAV: 'Login & Navigation', SRCH: 'Customer Search', VIEW: 'Customer View (read only)' };
 function categoryLabel(id, m) {
+  if (id.startsWith('TC-CC-') && CC_LABEL[categoryOf(id)]) return CC_LABEL[categoryOf(id)];
   if (isRelease(m)) return `Global Checksum · ${m.feature.slice(CHK_PREFIX.length)}`;
   return CATEGORY[categoryOf(id)] ?? categoryOf(id);
 }
@@ -124,9 +130,11 @@ function statusOf(id, m) {
 function noteOf(id, m) {
   const parts = [];
   if (m.actualResult) parts.push(`Actual: ${m.actualResult}`);
+  const reason = /^Not automated yet: (.*)$/m.exec(m.description || '');   // written in the metadata (call-center)
   if (!automated[id]) {
     if (id === 'TC-LB-PAR-001') parts.push('Framework rule (unique AT codes, own-data cleanup, --workers=1)');
     else if (id === 'TC-LD-SEC-005') parts.push('Needs a limited-role account (not available on dev)');
+    else if (reason) parts.push(reason[1]);
     else if (planNote[id]) parts.push(planNote[id]);
     else if (!m.actualResult) parts.push(isRelease(m) ? 'Verified live on dev (exploratory) - automation planned' : 'Planned');
   }

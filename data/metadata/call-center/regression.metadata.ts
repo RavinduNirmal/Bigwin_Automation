@@ -1,0 +1,103 @@
+import { callCenterCases } from './base';
+
+/** Call Center Agent Access - Regression & production smoke (TC-CC-REG-*). Scope tests and Jira bugs of each case are in its tags. */
+export const CallCenterRegressionMetadata = callCenterCases("Regression & production smoke", {
+  'TC-CC-REG-001': {
+    story: "The super-admin still sees the full customer list and all menus",
+    severity: 'critical',
+    tags: ["Regression", "Smoke", "Scope-TC32"],
+    description: "The super-admin still sees the full customer list and all menus\nWhy: the new role must not change the super-admin.",
+    preconditions: "- Logged in to the BigWin admin portal (dev) as a super-admin",
+    testData: "- All menus of the side menu",
+    steps: [
+      "Open \"Customers\" > \"List\" without searching",
+      "Go to page 2",
+      "Open every menu once",
+    ],
+    expectedResult: "- The full customer list is shown and paging works\n- Every menu is there and its page opens",
+  },
+  'TC-CC-REG-002': {
+    story: "The super-admin can still delete a customer",
+    severity: 'critical',
+    tags: ["Regression", "Scope-TC33"],
+    description: "The super-admin can still delete a customer\nWhy: only agents lose this right.\nNot automated yet: needs a throw-away customer.",
+    preconditions: "- Logged in to the BigWin admin portal (dev) as a super-admin\n- A throw-away test customer made for this test",
+    testData: "- The throw-away customer\n- NEVER delete customer 0716468713",
+    steps: [
+      "Search for the throw-away customer",
+      "Click \"...\" > \"Delete\" and confirm",
+      "Look at the tab \"Deleted\"",
+    ],
+    expectedResult: "- The customer is deleted and listed under \"Deleted\"",
+  },
+  'TC-CC-REG-003': {
+    story: "The super-admin can still top up a customer",
+    severity: 'critical',
+    tags: ["Regression", "Scope-TC33"],
+    description: "The super-admin can still top up a customer\nWhy: only agents lose this right.\nNot automated yet: it adds real points to the wallet of the test customer.",
+    preconditions: "- Logged in to the BigWin admin portal (dev) as a super-admin",
+    testData: "- Customer mobile number: 0716468713\n- Amount: the smallest allowed amount",
+    steps: [
+      "Search 0716468713 and write down the wallet balance",
+      "Click \"...\" > \"Top Up\" and add the amount",
+      "Open the customer and read \"Wallet Balance\" and \"Wallet Transactions\"",
+    ],
+    expectedResult: "- The balance has grown by exactly the amount\n- The top up is listed in \"Wallet Transactions\"",
+  },
+  'TC-CC-REG-004': {
+    story: "The super-admin can still add a remark and download the Call Trace report",
+    severity: 'normal',
+    tags: ["Regression", "Scope-TC34", "BQA-446"],
+    description: "The super-admin can still add a remark and download the Call Trace report\nWhy: the remark part was changed for this release.\nHistory: BQA-446 (Jira)",
+    preconditions: "- Logged in to the BigWin admin portal (dev) as a super-admin\n- The \"Customer Details\" page of customer 0716468713 is open (search 0716468713 > \"...\" > \"View\")",
+    testData: "- Customer mobile number: 0716468713\n- Call Reason and Remark: QA Test - ignore\n- Report dates: today",
+    steps: [
+      "Add a call remark",
+      "Open \"Reports\", click \"Download\" at \"Call Trace Remarks Report\" (the dates are already today), click \"Confirm\" and open the file",
+    ],
+    expectedResult: "- The remark is saved with the right date and time\n- The report opens and contains the remark",
+    postconditions: "The new remark(s) stay on the test customer for good - remarks cannot be deleted",
+  },
+  'TC-CC-REG-005': {
+    story: "Another admin user with group permissions has the same access as before",
+    severity: 'normal',
+    tags: ["Regression", "Scope-TC35"],
+    description: "Another admin user with group permissions has the same access as before\nWhy: the new role uses the same permission system.\nNot automated yet: needs an existing admin user who gets access from a group.",
+    preconditions: "- An existing admin user who is not a super-admin and gets access from a group\n- The menus of this user before the release are known",
+    testData: "- The existing user",
+    steps: [
+      "Log in as this user",
+      "Compare the menus with the list from before the release",
+      "Open every menu once",
+    ],
+    expectedResult: "- Menus and access are unchanged",
+  },
+  'TC-CC-REG-006': {
+    story: "Merchant Users: decide and check what the agent may see",
+    severity: 'critical',
+    tags: ["Functional", "Regression", "Scope-TC02", "Scope-TC03", "BQA-450", "Needs-Confirmation"],
+    description: "Merchant Users: decide and check what the agent may see\nWhy: the scope blocks this page, but the re-opened bug BQA-450 asks for it.\nHistory: BQA-450 (Jira)\nNot automated yet: the product owner must first decide between the scope document and BQA-450.",
+    preconditions: "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)",
+    testData: "- Address: /dashboard/customers/merchant_users",
+    steps: [
+      "Look for \"Merchant Users\" in the side menu",
+      "Type the address into the address bar and press Enter",
+    ],
+    expectedResult: "- According to the scope document (section 3 TC-02 and section 5): the menu is missing and the address goes to the Customers list\n- If the product owner decides for BQA-450 instead: the agent can open merchant users and view their details, read only",
+  },
+  'TC-CC-REG-007': {
+    story: "Production smoke test after the release",
+    severity: 'critical',
+    tags: ["Smoke", "Production", "Scope-TC36"],
+    description: "Production smoke test after the release\nWhy: shows that role, group and permissions are also set up in production.\nNot automated yet: runs by hand in production after the release.",
+    preconditions: "- The release is in production and call_center_role.sql has been run there\n- The real agent user has been created with role CALL-CENTER and group \"Call Center\"",
+    testData: "- A test customer in production agreed with the product owner\n- Call Reason and Remark: QA Test - ignore",
+    steps: [
+      "Log in as the agent and check the side menu",
+      "Search for the test customer",
+      "Add one call remark",
+      "Type /dashboard/draw into the address bar",
+    ],
+    expectedResult: "- Only \"Customers\" > \"List\" is in the menu\n- The search finds the customer and the remark is saved\n- The address goes back to the Customers list\n- No other data has been changed",
+  },
+});

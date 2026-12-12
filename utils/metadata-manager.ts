@@ -27,6 +27,10 @@ export interface TestMetadata {
   testData?: string;
   /** Known ACTUAL behaviour when it differs from the expected result (a reported app defect). */
   actualResult?: string;
+  /** Known defect: title and shortest way to reproduce it for the Bug Sheet (default: description and steps of the case). */
+  bugSummary?: string;
+  bugSteps?: string[];
+  bugExpected?: string;
   /** State left behind / cleanup done after the test. */
   postconditions?: string;
 }

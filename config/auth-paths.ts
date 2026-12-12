@@ -12,3 +12,6 @@ export const AUTH_DIR = path.join(__dirname, '..', 'playwright', '.auth');
  * so storageState captures everything - no extra sessionStorage handling is needed.
  */
 export const STORAGE_STATE = path.join(AUTH_DIR, 'admin.json');
+
+/** Session of the call center agent (role CALL-CENTER), saved by tests/call-center.setup.ts. */
+export const CALL_CENTER_STORAGE_STATE = path.join(AUTH_DIR, 'call-center.json');

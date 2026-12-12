@@ -53,7 +53,7 @@
 
 import { defineConfig, devices } from '@playwright/test';
 import path from 'path';
-import { STORAGE_STATE } from './config/auth-paths';
+import { CALL_CENTER_STORAGE_STATE, STORAGE_STATE } from './config/auth-paths';
 import { grepFor } from './config/test-suites';
 
 // TEST_SUITE=smoke | regression-focused | regression-full (set by scripts/run-suite.js, e.g. npm run test:smoke)
@@ -109,12 +109,26 @@ export default defineConfig({
     // Logs in once per run and saves the session (tests/auth.setup.ts)
     {
       name: 'setup',
-      testMatch: /.*\.setup\.ts/,
+      testMatch: /auth\.setup\.ts/,
     },
     {
       name: 'chromium',
+      testIgnore: /e2e[\\/]call-center[\\/]/, // runs as the call center agent - see the 'call-center' project
       use: { ...devices['Desktop Chrome'], storageState: STORAGE_STATE },
       dependencies: ['setup'],
+      ...(TEST_SUITE ? { grep: grepFor(TEST_SUITE) } : {}),
+    },
+    // Call Center Agent Access: logs in as the agent (role CALL-CENTER). The admin session is only used to compare.
+    {
+      name: 'setup-call-center',
+      testMatch: /call-center\.setup\.ts/,
+    },
+    {
+      name: 'call-center',
+      testMatch: /e2e[\\/]call-center[\\/].*\.spec\.ts/,
+      // full-size video: the default shrinks it to 800x450, where the text of the page cannot be read
+      use: { ...devices['Desktop Chrome'], storageState: CALL_CENTER_STORAGE_STATE, video: { mode: 'retain-on-failure', size: { width: 1280, height: 720 } } },
+      dependencies: ['setup', 'setup-call-center'],
       ...(TEST_SUITE ? { grep: grepFor(TEST_SUITE) } : {}),
     },
     // Comment out other browsers for faster runs during debugging
