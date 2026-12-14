@@ -86,6 +86,36 @@ export class CustomerListPage extends BasePage {
     return (await items.allInnerTexts()).map((t) => t.trim());
   }
 
+  /** Super-admin: "..." > "Delete" > "Confirm Deletion" > "Delete". Returns the text of the confirmation. */
+  async deleteCustomer(text: string): Promise<string> {
+    await this.openRowMenu(text);
+    await this.page.getByRole('menuitem', { name: 'Delete', exact: true }).click();
+    const dialog = this.page.getByRole('dialog').filter({ hasText: 'Confirm Deletion' });
+    await expect(dialog, '"Confirm Deletion" should open').toBeVisible();
+    // the question appears after the wallet balance has loaded
+    await expect(dialog, '"Confirm Deletion" should ask the question').toContainText('Are you sure', { timeout: 30000 });
+    const question = (await dialog.innerText()).replace(/\s+/g, ' ').trim();
+    const answered = this.page.waitForResponse((r) => !['GET', 'OPTIONS'].includes(r.request().method()) && /\/api\/|-service\//.test(r.url()) && !/notification/.test(r.url()), { timeout: 60000 });
+    await dialog.getByRole('button', { name: 'Delete', exact: true }).click();
+    expect((await answered).status(), 'The server should accept the delete').toBeLessThan(400);
+    await expect(dialog, 'The confirmation should close').toHaveCount(0);
+    return question;
+  }
+
+  /** Super-admin: "..." > "Top Up" > amount (a negative amount deducts) > "Top Up". Returns the server answer status. */
+  async topUp(text: string, amount: number): Promise<number> {
+    await this.openRowMenu(text);
+    await this.page.getByRole('menuitem', { name: 'Top Up', exact: true }).click();
+    const dialog = this.page.getByRole('dialog').filter({ hasText: 'Top Up/Deduct User Wallet' });
+    await expect(dialog, '"Top Up/Deduct User Wallet" should open').toBeVisible();
+    await dialog.getByPlaceholder('Enter amount').fill(String(amount));
+    const answered = this.page.waitForResponse((r) => !['GET', 'OPTIONS'].includes(r.request().method()) && /wallet|top-?up|deduct/i.test(r.url()), { timeout: 60000 });
+    await dialog.getByRole('button', { name: 'Top Up', exact: true }).click();
+    const status = (await answered).status();
+    await expect(dialog, 'The top up window should close').toHaveCount(0, { timeout: 20000 });
+    return status;
+  }
+
   /** Search > "..." > "View". */
   async openCustomer(phone: string): Promise<void> {
     await this.search(phone);

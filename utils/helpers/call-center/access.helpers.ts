@@ -1,5 +1,43 @@
 import { Page, expect } from '@playwright/test';
+import * as crypto from 'crypto';
 import { CustomerListPage, CUSTOMER_LIST_URL } from '../../../pages/customer/customer-list.page';
+
+export type BrokenSession = 'time is over' | 'wrong token' | 'expired token';
+
+/** The session the app keeps in localStorage (accesstoken, tokenExpiry, userId, primaryRole ...). */
+export async function readSession(page: Page): Promise<Record<string, string>> {
+  return page.evaluate(() => Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k) ?? ''])));
+}
+
+/**
+ * A token like the real one (same header and content) but expired an hour ago. The app signs with its own private key, which
+ * the test does not have, so this token is signed with a key made here - the server must refuse it for both reasons.
+ */
+export function expiredTokenLike(token: string): string {
+  const [header, payload] = token.split('.').slice(0, 2).map((p) => JSON.parse(Buffer.from(p, 'base64url').toString()));
+  const now = Math.floor(Date.now() / 1000);
+  const body = { ...payload, iat: now - 9 * 3600, exp: now - 3600 };
+  const encode = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const unsigned = `${encode(header)}.${encode(body)}`;
+  const { privateKey } = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  const signature = crypto.sign('sha256', Buffer.from(unsigned), { key: privateKey, dsaEncoding: 'ieee-p1363' }).toString('base64url');
+  return `${unsigned}.${signature}`;
+}
+
+/** localStorage values that make a valid session unusable in one way. */
+export function brokenSession(kind: BrokenSession, saved: Record<string, string>): Record<string, string> {
+  const inAnHour = String(Date.now() + 3600 * 1000);
+  switch (kind) {
+    case 'time is over': return { ...saved, tokenExpiry: String(Date.now() - 60 * 1000) }; // the 8 hours have passed
+    case 'wrong token': return { ...saved, accesstoken: 'not-a-valid-session-token', tokenExpiry: inAnHour };
+    case 'expired token': return { ...saved, accesstoken: expiredTokenLike(saved.accesstoken), tokenExpiry: inAnHour };
+  }
+}
+
+/** Replaces the session in the open page (as if time had passed while the agent was away). */
+export async function replaceSession(page: Page, values: Record<string, string>): Promise<void> {
+  await page.evaluate((v) => Object.entries(v).forEach(([k, val]) => localStorage.setItem(k, val)), values);
+}
 
 /** Requests every page sends for the logged-in user (own profile, notification bell) - not data of a page. */
 const OWN_REQUESTS = /notification|\/admin-users\/|\/auth\//;

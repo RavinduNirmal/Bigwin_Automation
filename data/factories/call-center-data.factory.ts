@@ -6,10 +6,21 @@
  */
 export const CALL_CENTER_CUSTOMER = {
   phone: '0716468713',
+  /** "Phone (Secondary)" - set to the same number on 2026-12-12. */
+  secondaryPhone: '0716468713',
   firstName: 'Ravindu',
   lastName: 'Nirmal',
   nic: '199923001090',
 } as const;
+
+/** TC-CC-REG-002 only: the customer the product owner released for the delete test (deleting it is a one-time action). */
+export const CUSTOMER_TO_DELETE = { phone: '0766033499', name: 'Ravindra Nihal' } as const;
+
+/** Old-format NIC: 9 digits + V or X (either case). */
+export const OLD_NIC = /^\d{9}[VvXx]$/;
+
+/** TC-CC-REG-003: the smallest top up; the test deducts it again afterwards. */
+export const TOP_UP_AMOUNT = 1;
 
 export const REMARK_PREFIX = 'QA Test - ignore';
 
@@ -23,11 +34,32 @@ export function newCallReason(label = ''): string {
   return `${REMARK_PREFIX} ${label ? `${label} ` : ''}${stamp}-${++counter}-w${process.env.TEST_WORKER_INDEX ?? 0}`;
 }
 
+/** A date and time as the "Call Date/Time" box expects it: MM/dd/yyyy hh:mm am. */
+export function callDateText(d: Date): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  const hour = d.getHours() % 12 || 12;
+  return `${p(d.getMonth() + 1)}/${p(d.getDate())}/${d.getFullYear()} ${p(hour)}:${p(d.getMinutes())} ${d.getHours() < 12 ? 'am' : 'pm'}`;
+}
+
 /** Yesterday at 10:00 am as the "Call Date/Time" box expects it: MM/dd/yyyy hh:mm am. */
 export function yesterdayAtTen(): string {
   const d = new Date(Date.now() - 24 * 60 * 60 * 1000);
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${p(d.getMonth() + 1)}/${p(d.getDate())}/${d.getFullYear()} 10:00 am`;
+  d.setHours(10, 0, 0, 0);
+  return callDateText(d);
+}
+
+/** 30 minutes ago - or, shortly after midnight, the first minute of today (it must stay "earlier today"). */
+export function earlierToday(): Date {
+  const midnight = new Date();
+  midnight.setHours(0, 1, 0, 0);
+  return new Date(Math.max(Date.now() - 30 * 60 * 1000, midnight.getTime()));
+}
+
+/** Tomorrow at 10:00 am. */
+export function tomorrowAtTen(): Date {
+  const d = new Date(Date.now() + 24 * 60 * 60 * 1000);
+  d.setHours(10, 0, 0, 0);
+  return d;
 }
 
 /** Address groups of the admin portal that an agent must not be able to open (typed after /dashboard). */

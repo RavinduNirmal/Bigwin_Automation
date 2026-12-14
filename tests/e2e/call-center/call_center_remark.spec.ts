@@ -1,8 +1,10 @@
 import { test, expect } from '../../../fixtures/call-center.fixture';
 import { TestHelper } from '../../../utils/helpers/common';
 import { registerCallCenterMetadata } from '../../../data/metadata/call-center';
-import { CALL_CENTER_CUSTOMER as CUSTOMER, newCallReason, REMARK_PREFIX, yesterdayAtTen } from '../../../data/factories/call-center-data.factory';
-import { blockSaves, expectRemarkListedOnce, expectSavedNow, reportLines } from '../../../utils/helpers/call-center';
+import {
+  CALL_CENTER_CUSTOMER as CUSTOMER, callDateText, earlierToday, newCallReason, REMARK_PREFIX, tomorrowAtTen, yesterdayAtTen,
+} from '../../../data/factories/call-center-data.factory';
+import { blockSaves, expectRemarkListedOnce, expectSavedNow, remarkTime, reportLines } from '../../../utils/helpers/call-center';
 
 registerCallCenterMetadata();
 test.describe.configure({ mode: 'default', timeout: 240000 });
@@ -113,7 +115,58 @@ test.describe('Call Center - Call trace remarks', () => {
     TestHelper.success('Past date refused');
   });
 
-  test('TC-CC-RMK-007: The agent and the admin see the same date and time of a remark', SAVES, async ({ page, customerDetailPage: detail, admin }) => {
+  test('TC-CC-RMK-006: An earlier time today is accepted and a future date is refused', SAVES, async ({ page, customerDetailPage: detail, guide }) => {
+    await TestHelper.initTest('TC-CC-RMK-006', page);
+    await test.step('Earlier today: accepted', async () => {
+      const reason = newCallReason('earlier-today');
+      await detail.fillRemark(reason, 'Call earlier today');
+      await detail.typeCallDate(callDateText(earlierToday()));
+      await detail.addRemarkButton.click();
+      await detail.toast.verifySuccessToast('Remark added successfully!');
+      await detail.reloadRemarks();
+      await expectRemarkListedOnce(detail, reason);
+    });
+
+    await test.step('Tomorrow: refused', async () => {
+      const reason = newCallReason('future');
+      await detail.fillRemark(reason, 'Call tomorrow');
+      await detail.typeCallDate(callDateText(tomorrowAtTen()));
+      await detail.addRemarkButton.click();
+      const toast = detail.toast.getToast().filter({ hasText: /\S/ }).first();
+      await expect(toast, 'A message should be shown').toBeVisible();
+      const message = (await toast.innerText()).trim();
+      await guide.step(`The page says: "${message}"`, undefined, ['Step 3: Refresh the page and look for this Call Reason in "Previous Remarks"']);
+      await detail.reloadRemarks();
+      const saved = await detail.remarksWithReason(reason);
+      await guide.showBug(saved.length > 0, {
+        actual: 'a remark with tomorrow\'s date was saved', expected: 'a message says the call date cannot be in the future, nothing is saved',
+        look: detail.remarkCards(reason), lines: saved.map((e) => `Saved: ${e.dateTime}   |   ${e.reason}`),
+      });
+      expect(saved, 'A remark with a future date may not be saved').toEqual([]);
+      expect(message, 'The message should say that the date may not be in the future').toMatch(/future/i);
+    });
+    TestHelper.success('Earlier today accepted, tomorrow refused');
+  });
+
+  test('TC-CC-RMK-008: Previous remarks are listed newest first', async ({ page, customerDetailPage: detail, guide }) => {
+    await TestHelper.initTest('TC-CC-RMK-008', page);
+    await detail.reloadRemarks();
+    const shown = (await detail.remarks()).map((r) => r.dateTime);
+    expect(shown.length, 'The customer should have at least 3 remarks').toBeGreaterThanOrEqual(3);
+    const newestFirst = [...shown].sort((a, b) => remarkTime(b).getTime() - remarkTime(a).getTime());
+    const firstWrong = shown.findIndex((t, i) => t !== newestFirst[i]);
+    await guide.step('Step 1: Read the date and time of every entry under "Previous Remarks"', detail.remarkCards().first(),
+      shown.slice(0, 4).map((t, i) => `Entry ${i + 1}: ${t}`), 4);
+    await guide.showBug(firstWrong >= 0, {
+      actual: 'the remarks are not in order of time', expected: 'the newest remark is listed first, then older ones',
+      look: detail.remarkCards().nth(Math.max(firstWrong, 0)),
+      lines: [`Entry ${firstWrong + 1} is ${shown[firstWrong] ?? ''}`, `but the entry at this place should be ${newestFirst[firstWrong] ?? ''}`],
+    });
+    expect(shown, 'Previous Remarks should be listed newest first').toEqual(newestFirst);
+    TestHelper.success(`${shown.length} remarks, newest first`);
+  });
+
+  test('TC-CC-RMK-007:The agent and the admin see the same date and time of a remark', SAVES, async ({ page, customerDetailPage: detail, admin }) => {
     await TestHelper.initTest('TC-CC-RMK-007', page);
     const reason = newCallReason('time');
     await detail.addRemark(reason, 'Time shown to agent and admin');

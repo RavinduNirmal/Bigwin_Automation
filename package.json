@@ -53,6 +53,7 @@
     "test:call-center:regression": "npx playwright test --project=call-center call_center_regression",
     "test:call-center:readonly": "npx playwright test --project=call-center --grep-invert @saves",
     "test:call-center:sms": "node -e \"process.env.CALL_CENTER_SEND_SMS='1';process.exit(require('child_process').spawnSync('npx playwright test --project=call-center --grep @sms',{stdio:'inherit',shell:true}).status)\"",
+    "test:call-center:password": "node -e \"process.env.CALL_CENTER_CHANGE_PASSWORD='1';process.exit(require('child_process').spawnSync('npx playwright test --project=call-center --workers=1 --grep @password',{stdio:'inherit',shell:true}).status)\"",
     "test:call-center:bugs": "node node_modules/@playwright/test/cli.js test --project=call-center --headed --workers=1 -g \"VIEW-008|VIEW-010|VIEW-015|RMK-002|RMK-010\"",
     "test:call-center:ci": "npx playwright test --project=call-center --reporter=list,json,html,allure-playwright",
     "test:hotfix": "npx playwright test tests/e2e/hotfixes --workers=1",

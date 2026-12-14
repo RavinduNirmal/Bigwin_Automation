@@ -9,10 +9,14 @@ Workbook with the same cases: `test case sheet/Test Case sheet draft/Call Center
 ## Open questions
 
 - **Q-1** Merchant Users: the scope document blocks this page for agents, the re-opened bug BQA-450 says agents should be able to view merchant users. Which one is right? (TC-CC-REG-006)
+  - Answered 2026-12-12: BQA-450 is a raised bug - TC-CC-REG-006 now expects the agent to view merchant users (read only) and fails until it is fixed.
 - **Q-2** Account Settings: the scope says agents can only open Customers > List, but the page is open for agents and they can edit their own name, email, mobile and NIC (BQA-442, 452-462). Is this an agreed exception? (TC-CC-ACC-001)
 - **Q-3** Test customer: only 0716468713 may be used. Three cases need another customer: old-format NIC search (TC-CC-SRCH-010) and the two delete tests (TC-CC-API-004, TC-CC-REG-002) - deleting 0716468713 would destroy the test account. Can a throw-away customer with an old-format NIC be created?
+  - Answered 2026-12-12: SRCH-010 takes any customer with an old-format NIC from the super-admin's customer list (only viewed); customer 0766033499 was released for REG-002 only (deleted on 2026-12-12).
 - **Q-4** Call remarks: may the agent enter a time earlier today, and may a future date be entered? Only "no past dates" is defined. (TC-CC-RMK-006)
+  - Answered 2026-12-12: earlier today = accepted, future date = refused.
 - **Q-5** Previous Remarks: in which order should they be listed? (TC-CC-RMK-008)
+  - Answered 2026-12-12: newest first - the current random order is a bug.
 - **Q-6** Customer page: it also shows Bank Cards, Customer Referrals and Referral Points, which the scope does not name. Should agents see them? (TC-CC-VIEW-003)
 
 ## Test Scenarios

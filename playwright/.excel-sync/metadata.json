@@ -9526,16 +9526,31 @@
    "Call-Center",
    "Functional",
    "Security",
-   "Scope-TC05"
+   "Scope-TC05",
+   "Known-Defect"
   ],
-  "description": "An expired session asks the agent to log in again\nWhy: an unattended computer must not keep access to customer data.\nNot automated yet: needs a session that has really expired (about 8 hours).",
-  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The session has expired (wait about 8 hours, or ask a developer to shorten it)",
-  "testData": "- Customer mobile number: 0716468713",
+  "description": "An expired or wrong session asks the agent to log in again\nWhy: an unattended computer must not keep access to customer data.\nThe portal keeps the session in the browser (DevTools > \"Application\" > \"Local Storage\": \"accesstoken\" and \"tokenExpiry\", about 8 hours). Instead of waiting 8 hours the test changes these values in three ways.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP) - a fresh login of its own\n- The \"Customers\" > \"List\" page is open\n- Browser DevTools > \"Application\" > \"Local Storage\" is open",
+  "testData": "- Customer mobile number: 0716468713\n- Session 1 \"wrong token\": accesstoken = not-a-valid-session-token\n- Session 2 \"expired token\": a token made by the tester with the same content as the real one, expired 1 hour ago (signed with the tester's own key)\n- Session 3 \"time is over\": the real token, but tokenExpiry set to 1 minute ago",
   "steps": [
-   "After the session has expired, search for the customer",
+   "Log in as the agent and open \"Customers\" > \"List\"",
+   "In \"Local Storage\" replace \"accesstoken\" with the value of Session 1 (and set \"tokenExpiry\" one hour ahead)",
+   "Refresh the page (F5) - the portal reads the session when a page loads",
+   "If the Customers list is still shown, type 0716468713 in the search box and press Enter",
+   "Check which page is shown and whether the customer is listed",
+   "Log in again, open \"Customers\" > \"List\" and repeat steps 2-5 with Session 2",
+   "Repeat steps 2-5 with Session 3 (only \"tokenExpiry\" is changed)",
    "Log in again and check the side menu"
   ],
-  "expectedResult": "- The \"Login\" page opens and no customer data is shown\n- After the new login the agent still sees only \"Customers\" > \"List\"",
+  "expectedResult": "- Each time the \"Login\" page opens\n- The customer 0716468713 is not shown and the server returns no customer data\n- After the new login the agent still sees only \"Customers\" > \"List\"",
+  "actualResult": "Session 3 (time is over) correctly opens the \"Login\" page. With a wrong token (Session 1) or an expired token (Session 2) the portal stays open on \"Customers\" > \"List\": no message is shown, the user panel at the top left has no name and the search shows \"Resources are not available\". No customer data is shown (the server refuses the session), but the agent is not asked to log in again.",
+  "bugSummary": "A wrong or expired session token leaves the portal open instead of opening the Login page",
+  "bugSteps": [
+   "Log in as the call center agent and open \"Customers\" > \"List\"",
+   "In DevTools > \"Application\" > \"Local Storage\" change the value of \"accesstoken\" (e.g. to not-a-valid-session-token)",
+   "Refresh the page and search 0716468713"
+  ],
+  "bugExpected": "The \"Login\" page opens (the session is no longer valid)",
   "postconditions": "Nothing is created or changed in the system"
  },
  "TC-CC-NAV-012": {
@@ -9551,16 +9566,18 @@
    "Security",
    "Negative"
   ],
-  "description": "An agent account without the \"Call Center\" group gets no access\nWhy: the group gives the permissions - without it nothing may be open by accident.\nNot automated yet: needs an agent account without the group \"Call Center\", made by a super-admin.",
-  "preconditions": "- A super-admin has created a second test account with role CALL-CENTER but WITHOUT the group \"Call Center\"",
-  "testData": "- The second test account\n- Customer mobile number: 0716468713",
+  "description": "An agent account without the \"Call Center\" group gets no access\nWhy: the group gives the permissions - without it nothing may be open by accident.\nNote: the system gives every new user the role ADMIN next to the chosen role (the agent callcenter@gmail.com has CALL-CENTER + ADMIN too), so this test also shows that ADMIN alone opens nothing.\nThe \"Add User\" form has no password box: the password is sent to the email address of the new user, so the account needs an email address the tester can read. The automated test runs when the account is in config/env/dev.local.json (\"callCenterNoGroup\").",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as a super-admin\n- One-time set-up of the second test account: \"Administration\" > \"Add User\" > button \"Add User\" at the top right; First Name QA, Last Name NoGroup, an email address the tester can read, Primary Role \"CALL-CENTER\", Roles \"CALL-CENTER\", Groups left empty, a new NIC and Mobile Number 1; click \"Add User\"\n- The password from the email is known",
+  "testData": "- The second test account (role CALL-CENTER, no group)\n- Customer mobile number: 0716468713\n- Addresses: /dashboard/customers, /dashboard/draw, /dashboard/lottery, /dashboard/administration, /dashboard/customers/merchant_users",
   "steps": [
-   "Log in with the second test account",
-   "Look at the menu and try to search for the customer",
-   "Clean-up: ask the super-admin to remove the test account"
+   "As the super-admin open \"Administration\" > \"Add User\", click \"...\" > \"Edit\" on the second test account and check Primary Role \"CALL-CENTER\" and an empty \"Groups\"; click \"Cancel\"",
+   "Log out, log in with the second test account and its OTP",
+   "Look at the side menu",
+   "Type /dashboard/customers into the address bar and search 0716468713",
+   "Type each other address of the Test Data into the address bar"
   ],
-  "expectedResult": "- No customer data is shown\n- No other admin page can be opened",
-  "postconditions": "Nothing is created or changed in the system"
+  "expectedResult": "- The side menu offers no page\n- No customer is shown and the server returns no customer data\n- No other admin page shows its heading or data",
+  "postconditions": "The second test account stays for the next runs (delete it in \"Administration\" > \"Add User\" > \"...\" > \"Delete\" when it is no longer needed)"
  },
  "TC-CC-SRCH-001": {
   "epic": "Call Center Agent Access",
@@ -9791,14 +9808,15 @@
    "Functional",
    "Scope-TC10"
   ],
-  "description": "Searching an old-format NIC (9 digits + V) finds the customer\nWhy: many customers still use the old NIC.\nNot automated yet: needs a customer with an old-format NIC.",
-  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customers\" > \"List\" page is open\n- A customer with an old-format NIC exists (customer 0716468713 has a new-format NIC, so a second test customer is needed)",
-  "testData": "- Old-format NIC of the second test customer, e.g. 123456789V\n- The same NIC with a small \"v\"",
+  "description": "Searching an old-format NIC (9 digits + V) finds the customer\nWhy: many customers still use the old NIC.\nThe test customer 0716468713 has a new-format NIC, so the super-admin first picks any customer with an old-format NIC from the customer list (only searched and viewed, nothing is changed).",
+  "preconditions": "- A call center agent account (callcenter@gmail.com + OTP) and a super-admin account are both available\n- As the agent, the \"Customers\" > \"List\" page is open",
+  "testData": "- The first active customer of the super-admin's \"Customers\" > \"List\" (newest first) whose NIC Number is 9 digits + V or X, e.g. 961191491V\n- The same NIC with a capital and with a small letter (961191491V and 961191491v)",
   "steps": [
-   "Type the old-format NIC in the search box and press Enter",
-   "Repeat with a small \"v\""
+   "As the super-admin open \"Customers\" > \"List\" and open customers (\"...\" > \"View\") until one has an old-format \"NIC Number\"; write down its NIC, name and email",
+   "As the agent type the NIC with a capital \"V\" in the search box and press Enter",
+   "Type the NIC with a small \"v\" and press Enter"
   ],
-  "expectedResult": "- The matching customer is shown both times",
+  "expectedResult": "- Both searches show exactly one row: the customer chosen in step 1 (same name and email)",
   "postconditions": "Nothing is created or changed in the system"
  },
  "TC-CC-SRCH-011": {
@@ -10034,17 +10052,16 @@
    "Release",
    "Call-Center",
    "Functional",
-   "Scope-TC16",
-   "Needs-Confirmation"
+   "Scope-TC16"
   ],
-  "description": "The secondary phone number is shown correctly\nWhy: the agent may need to call the customer back.\nNot automated yet: on dev most phone numbers are masked as PREFIX_..._SUFFIX, for the super-admin too - check on an environment without masking.",
-  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customer Details\" page of customer 0716468713 is open (search 0716468713 > \"...\" > \"View\")",
-  "testData": "- Customer mobile number: 0716468713",
+  "description": "The secondary phone number is shown correctly\nWhy: the agent may need to call the customer back.",
+  "preconditions": "- A call center agent account (callcenter@gmail.com + OTP) and a super-admin account are both available\n- As the agent, the \"Customer Details\" page of customer 0716468713 is open (search 0716468713 > \"...\" > \"View\")\n- The secondary number of the test customer is set to 0716468713 (done 2026-12-12)",
+  "testData": "- Customer mobile number: 0716468713\n- Expected \"Phone (Secondary)\": 0716468713",
   "steps": [
-   "Read \"Phone (Secondary)\" in \"Profile Details\"",
-   "Compare it with what a super-admin sees"
+   "As the agent read \"Phone (Secondary)\" in \"Profile Details\"",
+   "Open the same customer as a super-admin and read \"Phone (Secondary)\""
   ],
-  "expectedResult": "- A real phone number is shown, or \"-\" if the customer has none",
+  "expectedResult": "- The agent sees \"Phone (Secondary)\" 0716468713 in full (not masked)\n- The super-admin sees the same number",
   "postconditions": "Nothing is created or changed in the system"
  },
  "TC-CC-VIEW-003": {
@@ -10083,17 +10100,17 @@
    "Release",
    "Call-Center",
    "Functional",
-   "Scope-TC17",
-   "Needs-Confirmation"
+   "Scope-TC17"
   ],
-  "description": "The NIC photos and the passbook photo load\nWhy: a section must not look broken.\nNot automated yet: the test customer has no photos, so there is nothing to compare.",
-  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customer Details\" page of customer 0716468713 is open (search 0716468713 > \"...\" > \"View\")\n- A call center agent account and a super-admin account are both available",
-  "testData": "- Customer mobile number: 0716468713",
+  "description": "The NIC photos and the passbook photo look the same for the agent as for the super-admin\nWhy: a section must not look broken, and the agent must see what the customer uploaded.\nA customer may or may not have uploaded these photos: the agent must see exactly what the super-admin sees (the photos, or the same empty block). On 2026-12-12 the test customer has no photos - both see empty blocks.",
+  "preconditions": "- A call center agent account (callcenter@gmail.com + OTP) and a super-admin account are both available\n- As the agent, the \"Customer Details\" page of customer 0716468713 is open (search 0716468713 > \"...\" > \"View\")",
+  "testData": "- Customer mobile number: 0716468713\n- Blocks: \"NIC (Front View)\", \"NIC (Back View)\", \"Passbook Image\"",
   "steps": [
-   "Look at \"NIC (Front View)\", \"NIC (Back View)\" and \"Passbook Image\"",
-   "Open the same customer as a super-admin and compare"
+   "As the agent look at the blocks of the Test Data in \"Profile Details\"",
+   "Open the same customer as a super-admin and look at the same blocks",
+   "Compare: same pictures (or same empty block), and no broken picture"
   ],
-  "expectedResult": "- The photos are shown, or a clear placeholder if the customer has none\n- The agent sees the same as the super-admin",
+  "expectedResult": "- The agent sees the same in every block as the super-admin\n- No picture is broken",
   "postconditions": "Nothing is created or changed in the system"
  },
  "TC-CC-VIEW-005": {
@@ -10533,7 +10550,7 @@
   "owner": "QA Team",
   "feature": "Call Center - Call trace remarks",
   "tms": "TC-CC-RMK-006",
-  "story": "An earlier time today and a future date follow the agreed rule",
+  "story": "An earlier time today is accepted and a future date is refused",
   "severity": "minor",
   "tags": [
    "Release",
@@ -10541,17 +10558,27 @@
    "Functional",
    "Scope-TC22",
    "BQA-447",
-   "Needs-Confirmation"
+   "Known-Defect"
   ],
-  "description": "An earlier time today and a future date follow the agreed rule\nWhy: agents often write the remark some minutes after the call.\nHistory: BQA-447 (Jira)\nNot automated yet: the product owner must first decide the rule for earlier times today and for future dates.",
+  "description": "An earlier time today is accepted and a future date is refused\nWhy: agents often write the remark some minutes after the call, but a call cannot happen in the future.\nRule agreed 2026-12-12: earlier today = accepted, future date = refused.\nHistory: BQA-447 (Jira)",
   "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customer Details\" page of customer 0716468713 is open (search 0716468713 > \"...\" > \"View\")",
-  "testData": "- Customer mobile number: 0716468713\n- Earlier today: 30 minutes ago\n- Future: tomorrow\n- Call Reason and Remark: QA Test - ignore",
+  "testData": "- Customer mobile number: 0716468713\n- Earlier today: 30 minutes ago, e.g. 12/12/2026 09:30 am (just after midnight: 12:01 am of today)\n- Future: tomorrow 10:00 am, e.g. 12/13/2026 10:00 am\n- Call Reason: QA Test - ignore earlier-today <date-time> / QA Test - ignore future <date-time>",
   "steps": [
-   "Add a remark with a time 30 minutes ago",
-   "Add a remark with tomorrow's date"
+   "Fill \"Call Reason\" and \"Remark\", type the earlier time of today into \"Call Date/Time\" and click \"Add\"",
+   "Refresh the page and look for the Call Reason under \"Previous Remarks\"",
+   "Fill \"Call Reason\" and \"Remark\" again, type tomorrow's date into \"Call Date/Time\" and click \"Add\"",
+   "Read the message, refresh the page and look for the second Call Reason"
   ],
-  "expectedResult": "- To be confirmed with the product owner: a time earlier today should be accepted, a future date should be refused",
-  "postconditions": "Nothing is created or changed in the system"
+  "expectedResult": "- Earlier today: \"Remark added successfully!\" and the remark is listed once\n- Tomorrow: a message says the call date cannot be in the future, and the remark is not saved",
+  "actualResult": "A time earlier today is accepted correctly. A future date is accepted too: the remark with tomorrow 10:00 am is saved and listed under \"Previous Remarks\" with that date (e.g. 13/12/2026, 10:00:00 AM).",
+  "bugSummary": "Add Call Trace Remark: a call date in the future is accepted",
+  "bugSteps": [
+   "Log in as the call center agent and open customer 0716468713 (search > \"...\" > \"View\")",
+   "Fill \"Call Reason\" and \"Remark\", type tomorrow 10:00 am into \"Call Date/Time\" and click \"Add\"",
+   "Refresh the page and look at \"Previous Remarks\""
+  ],
+  "bugExpected": "A message says the call date cannot be in the future, and the remark is not saved",
+  "postconditions": "The new remark(s) stay on the test customer for good - remarks cannot be deleted"
  },
  "TC-CC-RMK-007": {
   "epic": "Call Center Agent Access",
@@ -10585,22 +10612,30 @@
   "owner": "QA Team",
   "feature": "Call Center - Call trace remarks",
   "tms": "TC-CC-RMK-008",
-  "story": "Previous remarks are listed in order of time",
+  "story": "Previous remarks are listed newest first",
   "severity": "minor",
   "tags": [
    "Release",
    "Call-Center",
    "Functional",
    "Scope-TC22",
-   "Needs-Confirmation"
+   "Known-Defect"
   ],
-  "description": "Previous remarks are listed in order of time\nWhy: the agent must find the latest call quickly.\nNot automated yet: the product owner must first decide the order.",
+  "description": "Previous remarks are listed newest first\nWhy: the agent must find the latest call quickly.",
   "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Customer Details\" page of customer 0716468713 is open (search 0716468713 > \"...\" > \"View\")\n- The customer has at least 3 remarks",
   "testData": "- Customer mobile number: 0716468713",
   "steps": [
-   "Read the date and time of every entry under \"Previous Remarks\""
+   "Refresh the page",
+   "Read the date and time (dd/MM/yyyy, hh:mm:ss AM/PM) of every entry under \"Previous Remarks\" from top to bottom"
   ],
-  "expectedResult": "- The entries are in order of time (newest first is assumed)",
+  "expectedResult": "- The newest remark is at the top, every next entry is older",
+  "actualResult": "The remarks are listed in no order of time: e.g. a remark of 11/12/2026 11:13 PM comes after one of 09:29 PM and before one of 09:28 PM, and remarks of the morning are mixed between them. The order also changes after a refresh.",
+  "bugSummary": "Customer Details: \"Previous Remarks\" are not sorted by date and time",
+  "bugSteps": [
+   "Log in as the call center agent and open customer 0716468713 (search > \"...\" > \"View\")",
+   "Read the date and time of the entries under \"Previous Remarks\" from top to bottom"
+  ],
+  "bugExpected": "The newest remark is listed first, then the older ones",
   "postconditions": "Nothing is created or changed in the system"
  },
  "TC-CC-RMK-009": {
@@ -10957,15 +10992,16 @@
    "Negative",
    "BQA-459"
   ],
-  "description": "The server refuses a wrong status and a change of the own status\nWhy: the locked box can be bypassed with a tool.\nHistory: BQA-459 (Jira)\nNot automated yet: the request must be sent by hand from Postman.",
-  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The agent's bearer token is in Postman (browser DevTools > Network > any request > \"Authorization\" header)\n- The \"Save settings\" request is copied from DevTools into Postman",
-  "testData": "- Status values: TEST, INACTIVE",
+  "description": "The server refuses a wrong status and a change of the own status\nWhy: the locked \"Status\" box can be bypassed with a tool such as Postman.\nHistory: BQA-459 (Jira)\nThe page itself never sends a status, so the test sends the agent's own \"Save settings\" request again with a status added. If the server took a status, the test sets the agent back to Active at once.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Account Settings\" page is open (click the agent name at the top left)\n- Browser DevTools > \"Network\" tab is open (or Postman with the agent's \"Authorization\" header)",
+  "testData": "- Status values: TEST, INACTIVE\n- Request: the agent's own \"Save settings\" request (PUT /api/admin-users/<agent id>) with \"status\" added",
   "steps": [
-   "Send the copied request with the status TEST",
-   "Send it with the status INACTIVE",
-   "Refresh \"Account Settings\""
+   "Click \"Save settings\" without changing anything and copy the request from the \"Network\" tab",
+   "Send the same request again with \"status\": \"TEST\" added and read the answer",
+   "Send it again with \"status\": \"INACTIVE\" and read the answer",
+   "Refresh \"Account Settings\" and read \"Status\""
   ],
-  "expectedResult": "- Both requests are refused with a clear message\n- The status is still \"Active\" and the agent can still work",
+  "expectedResult": "- TEST is refused: \"Status must be either Active or Inactive.\"\n- INACTIVE is refused: \"You cannot change your own status.\"\n- \"Status\" still shows \"Active\" and the agent can still work",
   "postconditions": "Nothing is created or changed in the system"
  },
  "TC-CC-ACC-012": {
@@ -11053,18 +11089,28 @@
    "Release",
    "Call-Center",
    "Functional",
-   "BQA-461"
+   "BQA-461",
+   "Known-Defect"
   ],
-  "description": "A strong new password works and the old one does not\nWhy: the happy path of the password change.\nHistory: BQA-461 (Jira)\nNot automated yet: it changes the password of the shared agent account.",
-  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)\n- The \"Account Settings\" page is open (click the agent name at the top left)\n- The team knows that the password of the shared agent account changes during this test",
-  "testData": "- A new password that follows the rule (do not write it into this sheet)",
+  "description": "A strong new password works and the old one does not\nWhy: the happy path of the password change.\nHistory: BQA-461 (Jira)\nThe agent account is shared, so the test sets the old password back at the end. It runs alone, on request (npm run test:call-center:password), so that no other test logs in while the password is changed.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP) - a fresh login of its own\n- The \"Account Settings\" page is open (click the agent name at the top left)\n- No other test or person uses the agent account during the test",
+  "testData": "- A new password that follows the rule, made new for every run (do not write it into this sheet; while it is active the test keeps it in playwright/.auth/call-center-temporary-password.txt on the test computer)",
   "steps": [
-   "Type the current password and the new password twice and click \"Change Password\"",
+   "Type the current password into \"Old Password\", the new password into \"New Password\" and \"Confirm New Password\" and click \"Change Password\"",
+   "Read the message",
    "Log out and try to log in with the old password",
-   "Log in with the new password",
-   "Clean-up: change the password back"
+   "Log in with the new password and the OTP",
+   "Clean-up: open \"Account Settings\", change the password back to the old one, log out and log in with the old password"
   ],
-  "expectedResult": "- A success message is shown\n- The old password is refused, the new one works",
+  "expectedResult": "- A success message is shown\n- The old password is refused with \"Invalid email or password.\"\n- The new password works\n- After the clean-up the old password works again",
+  "actualResult": "Not reliable: in 2 of 4 runs the password change works (success message, the old password is refused with \"Invalid email or password.\", the new one works). In the other runs \"Change Password\" is refused with \"You can only change your own password.\" although the agent changes the own password - the page sends the change without the agent's email address. A second change in the same browser window is refused the same way every time; in a newly opened browser it works.",
+  "bugSummary": "Account Settings: \"Change Password\" is sometimes refused with \"You can only change your own password.\"",
+  "bugSteps": [
+   "Log in as the call center agent and open \"Account Settings\" (click the agent name at the top left)",
+   "Fill \"Old Password\", \"New Password\" and \"Confirm New Password\" and click \"Change Password\"",
+   "If it works: in the same window change the password once more (e.g. back to the old one)"
+  ],
+  "bugExpected": "The password is changed with a success message every time (the request carries the agent's own email address; today it is sometimes empty)",
   "postconditions": "Nothing is created or changed in the system"
  },
  "TC-CC-ACC-016": {
@@ -11371,16 +11417,18 @@
    "Regression",
    "Scope-TC33"
   ],
-  "description": "The super-admin can still delete a customer\nWhy: only agents lose this right.\nNot automated yet: needs a throw-away customer.",
-  "preconditions": "- Logged in to the BigWin admin portal (dev) as a super-admin\n- A throw-away test customer made for this test",
-  "testData": "- The throw-away customer\n- NEVER delete customer 0716468713",
+  "description": "The super-admin can still delete a customer\nWhy: only agents lose this right.\nThe customer 0766033499 (Ravindra Nihal) was released for this test only (2026-12-12). Deleting is a one-time action: once the customer is deleted, later runs are skipped until a new throw-away customer is set in the test data.",
+  "preconditions": "- Logged in to the BigWin admin portal (dev) as a super-admin\n- Customer 0766033499 (Ravindra Nihal) is active",
+  "testData": "- Customer to delete: 0766033499, Ravindra Nihal\n- NEVER delete customer 0716468713",
   "steps": [
-   "Search for the throw-away customer",
-   "Click \"...\" > \"Delete\" and confirm",
-   "Look at the tab \"Deleted\""
+   "Open \"Customers\" > \"List\", click the tab \"Active\" and search 0766033499",
+   "On the row click \"...\" > \"Delete\"",
+   "Read the window \"Confirm Deletion\" and click \"Delete\"",
+   "Click the tab \"Deleted\" and search 0766033499",
+   "Click the tab \"Active\" and search 0766033499"
   ],
-  "expectedResult": "- The customer is deleted and listed under \"Deleted\"",
-  "postconditions": "Nothing is created or changed in the system"
+  "expectedResult": "- \"Confirm Deletion\" says: \"This user currently has a wallet balance of Rs:<balance>. Are you sure you want to delete this user?\"\n- After \"Delete\" the customer is listed under \"Deleted\" with the status DELETED\n- The customer is no longer listed under \"Active\"",
+  "postconditions": "Customer 0766033499 stays deleted (released for this test)"
  },
  "TC-CC-REG-003": {
   "epic": "Call Center Agent Access",
@@ -11395,16 +11443,18 @@
    "Regression",
    "Scope-TC33"
   ],
-  "description": "The super-admin can still top up a customer\nWhy: only agents lose this right.\nNot automated yet: it adds real points to the wallet of the test customer.",
+  "description": "The super-admin can still top up a customer\nWhy: only agents lose this right.\nThe test adds the smallest amount (Rs. 1) to the test customer and deducts it again at the end, so the balance stays the same.",
   "preconditions": "- Logged in to the BigWin admin portal (dev) as a super-admin",
-  "testData": "- Customer mobile number: 0716468713\n- Amount: the smallest allowed amount",
+  "testData": "- Customer mobile number: 0716468713\n- Top up: 1\n- Clean-up deduct: -1",
   "steps": [
-   "Search 0716468713 and write down the wallet balance",
-   "Click \"...\" > \"Top Up\" and add the amount",
-   "Open the customer and read \"Wallet Balance\" and \"Wallet Transactions\""
+   "Search 0716468713, click \"...\" > \"View\", write down \"Wallet\" in \"Wallet Balance\" and the rows of \"Transactions\" > \"Wallet Transactions\"",
+   "Go back to \"Customers\" > \"List\", search 0716468713 and click \"...\" > \"Top Up\"",
+   "In \"Top Up/Deduct User Wallet\" type 1 into \"Enter Top Up/Deduct Amount\" and click \"Top Up\"",
+   "Open the customer again and read \"Wallet\" and \"Wallet Transactions\"",
+   "Clean-up: \"...\" > \"Top Up\" with -1 and check that \"Wallet\" is back to the old balance"
   ],
-  "expectedResult": "- The balance has grown by exactly the amount\n- The top up is listed in \"Wallet Transactions\"",
-  "postconditions": "Nothing is created or changed in the system"
+  "expectedResult": "- The balance has grown by exactly 1\n- One new row with the amount 1 is listed in \"Wallet Transactions\"",
+  "postconditions": "The balance is back to the old value; the top up and the deduct stay listed in \"Wallet Transactions\""
  },
  "TC-CC-REG-004": {
   "epic": "Call Center Agent Access",
@@ -11441,9 +11491,10 @@
    "Release",
    "Call-Center",
    "Regression",
-   "Scope-TC35"
+   "Scope-TC35",
+   "Excluded"
   ],
-  "description": "Another admin user with group permissions has the same access as before\nWhy: the new role uses the same permission system.\nNot automated yet: needs an existing admin user who gets access from a group.",
+  "description": "Another admin user with group permissions has the same access as before\nWhy: the new role uses the same permission system.\nExcluded from this release (decided 2026-12-12): not run.",
   "preconditions": "- An existing admin user who is not a super-admin and gets access from a group\n- The menus of this user before the release are known",
   "testData": "- The existing user",
   "steps": [
@@ -11459,7 +11510,7 @@
   "owner": "QA Team",
   "feature": "Call Center - Regression & production smoke",
   "tms": "TC-CC-REG-006",
-  "story": "Merchant Users: decide and check what the agent may see",
+  "story": "Merchant Users: the agent can view merchant users (BQA-450)",
   "severity": "critical",
   "tags": [
    "Release",
@@ -11469,16 +11520,25 @@
    "Scope-TC02",
    "Scope-TC03",
    "BQA-450",
-   "Needs-Confirmation"
+   "Known-Defect"
   ],
-  "description": "Merchant Users: decide and check what the agent may see\nWhy: the scope blocks this page, but the re-opened bug BQA-450 asks for it.\nHistory: BQA-450 (Jira)\nNot automated yet: the product owner must first decide between the scope document and BQA-450.",
+  "description": "Merchant Users: the agent can view merchant users (read only)\nWhy: the re-opened Jira bug BQA-450 asks for it (the scope document section 3 TC-02 and section 5 blocked the page; BQA-450 is the later decision).\nHistory: BQA-450 (Jira, raised and re-opened)",
   "preconditions": "- Logged in to the BigWin admin portal (dev) as the call center agent (callcenter@gmail.com + OTP)",
   "testData": "- Address: /dashboard/customers/merchant_users",
   "steps": [
    "Look for \"Merchant Users\" in the side menu",
-   "Type the address into the address bar and press Enter"
+   "Type the address into the address bar and press Enter",
+   "Look at the page"
   ],
-  "expectedResult": "- According to the scope document (section 3 TC-02 and section 5): the menu is missing and the address goes to the Customers list\n- If the product owner decides for BQA-450 instead: the agent can open merchant users and view their details, read only",
+  "expectedResult": "- \"Merchant Users\" is in the side menu\n- The address opens Merchant Users and the merchant users are listed\n- There is no button to add, edit or delete a merchant (read only)",
+  "actualResult": "The side menu has no \"Merchant Users\" and the address goes back to the Customers list, so the agent cannot see merchant users.",
+  "bugSummary": "Call Center User Cannot View Merchant Users",
+  "bugSteps": [
+   "Log in as the call center agent",
+   "Look for \"Merchant Users\" in the side menu",
+   "Type /dashboard/customers/merchant_users into the address bar"
+  ],
+  "bugExpected": "The agent can open Merchant Users and view the merchant users, read only",
   "postconditions": "Nothing is created or changed in the system"
  },
  "TC-CC-REG-007": {
@@ -11493,9 +11553,10 @@
    "Call-Center",
    "Smoke",
    "Production",
-   "Scope-TC36"
+   "Scope-TC36",
+   "Excluded"
   ],
-  "description": "Production smoke test after the release\nWhy: shows that role, group and permissions are also set up in production.\nNot automated yet: runs by hand in production after the release.",
+  "description": "Production smoke test after the release\nWhy: shows that role, group and permissions are also set up in production.\nExcluded on dev (decided 2026-12-12): every step is already covered on dev by TC-CC-NAV-001 and TC-CC-NAV-002 (login and side menu), TC-CC-SRCH-002 (search), TC-CC-RMK-003 (call remark) and TC-CC-NAV-003 (/dashboard/draw blocked). Runs by hand in production after the release.",
   "preconditions": "- The release is in production and call_center_role.sql has been run there\n- The real agent user has been created with role CALL-CENTER and group \"Call Center\"",
   "testData": "- A test customer in production agreed with the product owner\n- Call Reason and Remark: QA Test - ignore",
   "steps": [

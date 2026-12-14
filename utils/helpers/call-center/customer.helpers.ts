@@ -3,13 +3,22 @@ import * as fs from 'fs';
 import * as XLSX from 'xlsx';
 import { CALL_CENTER_CUSTOMER } from '../../../data/factories/call-center-data.factory';
 import { CustomerListPage } from '../../../pages/customer/customer-list.page';
-import { CustomerDetailPage, DetailTable, DETAIL_TABLE, ProfileField, RemarkEntry } from '../../../pages/customer/customer-detail.page';
+import {
+  CustomerDetailPage, DetailTable, DETAIL_TABLE, PHOTO_FIELDS, PhotoBlock, PhotoField, ProfileField, RemarkEntry,
+} from '../../../pages/customer/customer-detail.page';
 
 const PROFILE: ProfileField[] = ['First Name', 'Last Name', 'Phone', 'NIC Number', 'Email address', 'Created at', 'User ID'];
 
 export async function readProfile(detail: CustomerDetailPage): Promise<Record<string, string>> {
   const out: Record<string, string> = {};
   for (const field of PROFILE) out[field] = await detail.profileValue(field);
+  return out;
+}
+
+/** The three photo blocks of "Profile Details" (NIC front / back, passbook). */
+export async function readPhotos(detail: CustomerDetailPage): Promise<Record<PhotoField, PhotoBlock>> {
+  const out = {} as Record<PhotoField, PhotoBlock>;
+  for (const field of PHOTO_FIELDS) out[field] = await detail.readPhoto(field);
   return out;
 }
 
@@ -26,6 +35,34 @@ export async function readSections(detail: CustomerDetailPage): Promise<Record<s
 export async function expectRemarkListedOnce(detail: CustomerDetailPage, reason: string): Promise<RemarkEntry> {
   await expect.poll(async () => (await detail.remarksWithReason(reason)).length, { message: `"${reason}" should be listed once under Previous Remarks`, timeout: 20000 }).toBe(1);
   return (await detail.remarksWithReason(reason))[0];
+}
+
+export interface ListedCustomer {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string | null;
+  nic: string | null;
+  status: string;
+}
+
+/**
+ * Super-admin: walks through Customers > List (newest first, up to `maxPages` pages) and returns the first ACTIVE customer
+ * whose NIC matches `nic` - read from the list the page loads. The caller confirms it on the customer page.
+ */
+export async function findCustomerByNic(list: CustomerListPage, nic: RegExp, maxPages = 10): Promise<ListedCustomer> {
+  const answered = list.page.waitForResponse((r) => list.isSearchResponse(r), { timeout: 60000 });
+  await list.goto();
+  let response = await answered;
+  for (let pageNo = 1; pageNo <= maxPages; pageNo++) {
+    const body = (await response.json()) as { results?: { data?: ListedCustomer[] } };
+    const found = (body.results?.data ?? []).find((c) => c.status === 'ACTIVE' && nic.test(c.nic ?? '') && c.firstName);
+    if (found) return found;
+    const next = list.page.waitForResponse((r) => list.isSearchResponse(r) && r.url().includes(`page=${pageNo}`), { timeout: 60000 });
+    await list.nextPageButton().click();
+    response = await next;
+  }
+  throw new Error(`No active customer with a NIC like ${nic} on the first ${maxPages} pages of Customers > List`);
 }
 
 /** "11/12/2026, 03:55:35 PM" -> Date (local time). */

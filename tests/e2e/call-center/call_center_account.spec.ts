@@ -1,7 +1,11 @@
 import { test, expect } from '../../../fixtures/call-center.fixture';
 import { TestHelper } from '../../../utils/helpers/common';
 import { registerCallCenterMetadata } from '../../../data/metadata/call-center';
-import { blockSaves, expectSaveRefused } from '../../../utils/helpers/call-center';
+import { LoginPage } from '../../../pages/auth/login.page';
+import { AccountSettingsPage } from '../../../pages/account/account-settings.page';
+import {
+  adminAuthorization, blockSaves, captureSaveSettings, changePassword, expectSaveRefused, sendOwnUpdate, storedStatus, logOut, PASSWORD_RECOVERY_FILE, rememberTemporaryPassword, temporaryPassword,
+} from '../../../utils/helpers/call-center';
 
 registerCallCenterMetadata();
 test.describe.configure({ mode: 'default', timeout: 240000 });
@@ -116,6 +120,35 @@ test.describe('Call Center - Account Settings', () => {
     TestHelper.success('Status is locked');
   });
 
+  test('TC-CC-ACC-011: The server refuses a wrong status and a change of the own status', async ({ page, accountSettingsPage: account }) => {
+    await TestHelper.initTest('TC-CC-ACC-011', page);
+    // the page never sends a status: the test adds one to the agent's own "Save settings" request, as Postman would
+    const request = await captureSaveSettings(account);
+    const answers: Record<string, { status: number; message: string }> = {};
+    try {
+      for (const value of ['TEST', 'INACTIVE']) {
+        answers[value] = await sendOwnUpdate(account, request, { status: value });
+        await TestHelper.attachText(`status ${value}`, `${answers[value].status} "${answers[value].message}"`);
+      }
+    } finally {
+      // the shared agent account must stay usable: put ACTIVE back if the server took a status (agent first, then the super-admin)
+      if ((await storedStatus(account, request)) !== 'ACTIVE') {
+        await sendOwnUpdate(account, request, { status: 'ACTIVE' });
+        if ((await storedStatus(account, request)) !== 'ACTIVE') await sendOwnUpdate(account, request, { status: 'ACTIVE' }, adminAuthorization(request.authorization));
+        expect(await storedStatus(account, request), 'Clean-up: the agent account should be ACTIVE again').toBe('ACTIVE');
+      }
+    }
+    for (const [value, answer] of Object.entries(answers)) {
+      expect.soft(answer.status, `status ${value} should be refused (the server answered "${answer.message}")`).toBeGreaterThanOrEqual(400);
+      expect.soft(answer.status, `status ${value}: 401 means the request itself was not accepted as the agent - not a real refusal`).not.toBe(401);
+      expect.soft(answer.message, `status ${value}: the refusal should say why`).toMatch(/\w{4,}/);
+    }
+    await account.goto();
+    await expect(account.statusSelect(), 'Account Settings still shows "Active"').toHaveText('Active');
+    expect(Object.values(answers).every((a) => a.status >= 400), 'Both requests should be refused').toBe(true);
+    TestHelper.success(`Still Active - ${Object.entries(answers).map(([v, a]) => `${v}: ${a.status} "${a.message}"`).join('; ')}`);
+  });
+
   test('TC-CC-ACC-012: The Organization box can only be read', async ({ page, accountSettingsPage: account }) => {
     await TestHelper.initTest('TC-CC-ACC-012', page);
     await expect(account.field('organization')).toHaveValue('BIGWIN');
@@ -174,5 +207,73 @@ test.describe('Call Center - Account Settings', () => {
     expect(tried, 'The password may not be sent').toEqual([]);
     await expect(message, 'The message should use the name of the box, "Old Password"').toHaveText(/^Old password/i);
     TestHelper.success('Readable messages');
+  });
+});
+
+/**
+ * TC-CC-ACC-015 changes the password of the SHARED agent account and sets the old one back at the end. Other tests running at the
+ * same time could fail while the temporary password is active, so it only runs on request: npm run test:call-center:password
+ */
+test.describe('Call Center - Password change', () => {
+  test.use({ restoreSession: false, storageState: { cookies: [], origins: [] } });
+
+  test('TC-CC-ACC-015: A strong new password works and the old one does not', { tag: '@password' }, async ({ page, browser, loginPage, accountSettingsPage: account, agentCredentials }) => {
+    test.skip(process.env.CALL_CENTER_CHANGE_PASSWORD !== '1', 'Changes the password of the shared agent account - run alone with npm run test:call-center:password');
+    await TestHelper.initTest('TC-CC-ACC-015', page);
+    const { username, password: oldPassword, otp } = agentCredentials;
+    const newPassword = temporaryPassword();
+    let active = oldPassword;
+    const relogin = async (password: string) => {
+      await page.evaluate(() => localStorage.clear());
+      await loginPage.goto();
+      await loginPage.loginWithOtp(username, password, otp, 'List');
+    };
+
+    try {
+      await loginPage.goto();
+      await loginPage.loginWithOtp(username, oldPassword, otp, 'List');
+      await account.goto();
+      const changed = await changePassword(account, oldPassword, newPassword);
+      if (changed.status < 400) {
+        active = newPassword;
+        rememberTemporaryPassword(newPassword);
+      }
+      await TestHelper.attachText('Change Password', `${changed.status} "${changed.message}" (email sent: "${changed.sentEmail}")`);
+      expect(changed.sentEmail, `The page should send the agent's own email with the passwords (the server answered "${changed.message}")`).toBe(username);
+      expect(changed.status, `The server should accept the new password (message: "${changed.message}")`).toBeLessThan(400);
+      expect(changed.message, 'A success message should be shown').toMatch(/success|changed|updated/i);
+
+      await test.step('The old password is refused', async () => {
+        await logOut(page, 'Call Center');
+        await loginPage.login(username, oldPassword);
+        await loginPage.verifyLoginError();
+        await loginPage.verifyStillOnLoginPage();
+      });
+      await test.step('The new password works', () => relogin(newPassword));
+    } finally {
+      if (active !== oldPassword) {
+        await test.step('Clean-up: set the old password back', async () => {
+          // a fresh browser window: in the same window, a second change after a successful one sends no email and is refused
+          const context = await browser.newContext();
+          try {
+            const fresh = await context.newPage();
+            const freshLogin = new LoginPage(fresh);
+            const freshAccount = new AccountSettingsPage(fresh);
+            await freshLogin.goto();
+            await freshLogin.loginWithOtp(username, active, otp, 'List');
+            await freshAccount.goto();
+            const back = await changePassword(freshAccount, active, oldPassword);
+            await TestHelper.attachText('Set the old password back', `${back.status} "${back.message}" (email sent: ${back.sentEmail})`);
+            expect(back.status, `Setting the old password back failed ("${back.message}") - the temporary password is in ${PASSWORD_RECOVERY_FILE}`).toBeLessThan(400);
+            rememberTemporaryPassword(undefined);
+            await logOut(fresh, 'Call Center');
+            await freshLogin.loginWithOtp(username, oldPassword, otp, 'List');
+          } finally {
+            await context.close();
+          }
+        });
+      }
+    }
+    TestHelper.success('New password works, old refused, old password set back');
   });
 });

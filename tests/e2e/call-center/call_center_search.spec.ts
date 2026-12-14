@@ -1,8 +1,8 @@
 import { test, expect } from '../../../fixtures/call-center.fixture';
 import { TestHelper } from '../../../utils/helpers/common';
 import { registerCallCenterMetadata } from '../../../data/metadata/call-center';
-import { CALL_CENTER_CUSTOMER as CUSTOMER } from '../../../data/factories/call-center-data.factory';
-import { countSearches, expectSearchIgnored } from '../../../utils/helpers/call-center';
+import { CALL_CENTER_CUSTOMER as CUSTOMER, OLD_NIC } from '../../../data/factories/call-center-data.factory';
+import { countSearches, expectSearchIgnored, findCustomerByNic } from '../../../utils/helpers/call-center';
 
 registerCallCenterMetadata();
 test.describe.configure({ mode: 'default', timeout: 180000 });
@@ -97,7 +97,31 @@ test.describe('Call Center - Customer search', () => {
     TestHelper.success('Found by NIC');
   });
 
-  test('TC-CC-SRCH-011: Searching with fewer than 4 characters shows no customers', async ({ page, customerListPage: list }) => {
+  test('TC-CC-SRCH-010: Searching an old-format NIC (9 digits + V) finds the customer', async ({ page, customerListPage: list, admin }) => {
+    await TestHelper.initTest('TC-CC-SRCH-010', page);
+    // the test customer has a new-format NIC: the super-admin looks for any customer with an old-format one
+    const customer = await test.step('Super-admin: find a customer with an old-format NIC', async () => {
+      const found = await findCustomerByNic(admin.list, OLD_NIC);
+      await admin.detail.openProfile(found.id);
+      expect(await admin.detail.profileValue('NIC Number'), 'The customer page shows the old-format NIC').toMatch(OLD_NIC);
+      return found;
+    });
+    const name = `${customer.firstName} ${customer.lastName}`.trim();
+    const digits = customer.nic!.slice(0, 9);
+    const letter = customer.nic!.slice(9).toUpperCase();
+    for (const nic of [`${digits}${letter}`, `${digits}${letter.toLowerCase()}`]) {
+      await test.step(`Agent: search ${nic}`, async () => {
+        await list.goto();
+        await list.search(nic);
+        const row = list.rowFor(name);
+        await expect(row, `${nic} should find ${name}`).toHaveCount(1);
+        if (customer.email) await expect(row, 'The row of the same customer').toContainText(customer.email);
+      });
+    }
+    TestHelper.success(`Found ${name} by ${digits}${letter} and ${digits}${letter.toLowerCase()}`);
+  });
+
+  test('TC-CC-SRCH-011:Searching with fewer than 4 characters shows no customers', async ({ page, customerListPage: list }) => {
     await TestHelper.initTest('TC-CC-SRCH-011', page);
     await expectSearchIgnored(list, ['07', 'ab', '071']);
     TestHelper.success('Short texts ignored');

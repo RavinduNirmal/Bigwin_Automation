@@ -4,7 +4,7 @@ import { registerCallCenterMetadata } from '../../../data/metadata/call-center';
 import { CALL_CENTER_CUSTOMER as CUSTOMER } from '../../../data/factories/call-center-data.factory';
 import { DetailTable } from '../../../pages/customer/customer-detail.page';
 import { CUSTOMER_LIST_URL } from '../../../pages/customer/customer-list.page';
-import { readProfile, readSections } from '../../../utils/helpers/call-center';
+import { readPhotos, readProfile, readSections } from '../../../utils/helpers/call-center';
 
 registerCallCenterMetadata();
 test.describe.configure({ mode: 'default', timeout: 240000 });
@@ -32,7 +32,30 @@ test.describe('Call Center - Customer view', () => {
     TestHelper.success('Profile correct and equal to the super-admin view');
   });
 
-  test('TC-CC-VIEW-003: All sections of the customer page load with correct data', async ({ page, customerDetailPage: detail, admin }) => {
+  test('TC-CC-VIEW-002: The secondary phone number is shown correctly', async ({ page, customerDetailPage: detail, admin }) => {
+    await TestHelper.initTest('TC-CC-VIEW-002', page);
+    const seen = await detail.profileValue('Phone (Secondary)');
+    expect(seen, '"Phone (Secondary)" of the test customer').toBe(CUSTOMER.secondaryPhone);
+    await admin.detail.open(customerId);
+    expect(seen, 'The agent should see the same secondary number as the super-admin').toBe(await admin.detail.profileValue('Phone (Secondary)'));
+    TestHelper.success(`Phone (Secondary) ${seen}`);
+  });
+
+  test('TC-CC-VIEW-004: The NIC photos and the passbook photo load', async ({ page, customerDetailPage: detail, admin }) => {
+    await TestHelper.initTest('TC-CC-VIEW-004', page);
+    const asAgent = await readPhotos(detail);
+    await admin.detail.open(customerId);
+    const asAdmin = await readPhotos(admin.detail);
+    await TestHelper.attachText('Photos (agent / super-admin)', JSON.stringify({ asAgent, asAdmin }, null, 2));
+    expect(asAgent, 'The agent should see the same photos as the super-admin').toEqual(asAdmin);
+    for (const [field, photo] of Object.entries(asAgent)) {
+      expect(photo.broken, `${field}: no picture may be broken`).toEqual([]);
+    }
+    const uploaded = Object.entries(asAgent).filter(([, p]) => p.images.length > 0).map(([f]) => f);
+    TestHelper.success(uploaded.length ? `Same photos as the super-admin: ${uploaded.join(', ')}` : 'No photos uploaded - agent and super-admin both see empty blocks');
+  });
+
+  test('TC-CC-VIEW-003:All sections of the customer page load with correct data', async ({ page, customerDetailPage: detail, admin }) => {
     await TestHelper.initTest('TC-CC-VIEW-003', page);
     const refused: string[] = [];
     page.on('response', (r) => { if ([401, 403].includes(r.status())) refused.push(`${r.status()} ${r.url()}`); });

@@ -13,7 +13,17 @@ import { ToastComponent } from '../../components/toast.component';
  */
 export const DETAIL_TABLE = { transactions: 0, bankCards: 1, subscriptions: 2, referrals: 3, referralPoints: 4, tickets: 5 } as const;
 export type DetailTable = keyof typeof DETAIL_TABLE;
-export type ProfileField = 'First Name' | 'Last Name' | 'Phone' | 'NIC Number' | 'Email address' | 'Created at' | 'User ID';
+export type ProfileField = 'First Name' | 'Last Name' | 'Phone' | 'Phone (Secondary)' | 'NIC Number' | 'Email address' | 'Created at' | 'User ID';
+export const PHOTO_FIELDS = ['NIC (Front View)', 'NIC (Back View)', 'Passbook Image'] as const;
+export type PhotoField = (typeof PHOTO_FIELDS)[number];
+
+/** What a photo block of "Profile Details" shows: the picture addresses (without the signed query) and any text. */
+export interface PhotoBlock {
+  images: string[];
+  /** Pictures that did not load (broken image). */
+  broken: string[];
+  text: string;
+}
 
 export interface RemarkEntry {
   /** As shown: dd/MM/yyyy, hh:mm:ss AM/PM */
@@ -53,6 +63,14 @@ export class CustomerDetailPage extends BasePage {
     await this.verifyLoaded();
   }
 
+  /** Only "Profile Details" - for customers without transactions or tickets. */
+  async openProfile(customerId: string): Promise<void> {
+    await this.page.goto(`/dashboard/customers/viewCustomer?customerId=${customerId}`, { waitUntil: 'domcontentloaded' });
+    await expect(this.profileHeading, '"Profile Details" should be shown').toBeVisible({ timeout: 45000 });
+    await expect(this.page.getByRole('heading', { name: 'User ID', exact: true }).first().locator('..'), 'The profile should be loaded')
+      .toContainText(customerId, { timeout: 45000 });
+  }
+
   /** Profile, balances, remarks and the tables have their data. */
   async verifyLoaded(): Promise<void> {
     await expect(this.profileHeading, '"Profile Details" should be shown').toBeVisible({ timeout: 45000 });
@@ -77,6 +95,29 @@ export class CustomerDetailPage extends BasePage {
   async profileValue(field: ProfileField): Promise<string> {
     const block = this.page.getByRole('heading', { name: field, exact: true }).first().locator('..');
     return (await block.innerText()).split('\n').map((l) => l.trim()).filter(Boolean).slice(1).join(' ');
+  }
+
+  /** The block under a photo heading. A customer without the photo gets an empty block (no picture, no text). */
+  photoBlock(field: PhotoField): Locator {
+    return this.page.getByRole('heading', { name: field, exact: true }).first().locator('..');
+  }
+
+  async readPhoto(field: PhotoField): Promise<PhotoBlock> {
+    const block = this.photoBlock(field);
+    await block.locator('img').evaluateAll((imgs) => Promise.all(imgs.map((i) => (i as HTMLImageElement).decode().catch(() => undefined))));
+    const images = await block.locator('img').evaluateAll((imgs) => imgs.map((i) => {
+      const img = i as HTMLImageElement;
+      return { src: img.currentSrc.split('?')[0], ok: img.complete && img.naturalWidth > 0 };
+    }));
+    const text = (await block.innerText()).replace(field, '').trim();
+    return { images: images.map((i) => i.src), broken: images.filter((i) => !i.ok).map((i) => i.src), text };
+  }
+
+  /** "LKR 1160" of "Wallet" -> 1160. */
+  async walletBalance(): Promise<number> {
+    const heading = this.page.getByText('Wallet', { exact: true }).first().locator('..').getByRole('heading', { name: /^LKR -?[\d,.]+$/ });
+    await expect(heading, 'The wallet balance should be loaded').toBeVisible({ timeout: 45000 });
+    return Number((await heading.innerText()).replace(/[^\d.-]/g, ''));
   }
 
   // ------------------------------------------------------------------ tables
@@ -156,6 +197,18 @@ export class CustomerDetailPage extends BasePage {
 
   ticketTab(name: 'Passive' | 'Scratch'): Locator {
     return this.page.getByRole('tab', { name, exact: true }).last();
+  }
+
+  /**
+   * Clicks "Wallet Transactions" and waits for ITS list (the purchase list answers from a similar address).
+   * Columns: Transaction ID, Transaction Date, Amount, Transaction Type, Payment Method, Linked Transaction Id.
+   */
+  async showWalletTransactions(): Promise<void> {
+    const answered = this.page.waitForResponse((r) => r.request().method() === 'GET' && /\/transactions\/users\/[^/?]+\/wallet/.test(r.url()), { timeout: 60000 });
+    await this.transactionKindTab('Wallet Transactions').click();
+    expect((await answered).status(), 'The wallet transactions should be answered').toBeLessThan(400);
+    await expect(this.table('transactions').getByRole('columnheader', { name: 'Transaction Type' }), 'The wallet transactions should be shown').toBeVisible();
+    await expect(this.rows('transactions').first(), 'Wallet transactions should be listed').toBeVisible({ timeout: 20000 });
   }
 
   async searchTransaction(id: string): Promise<void> {
